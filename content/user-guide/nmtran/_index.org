@@ -10,44 +10,50 @@ weight: 14
 :PROPERTIES:
 :CUSTOM_ID: mental-model
 :END:
-In this part we go through NONMEM's data and model specification and
-outputs. We use the syntax of NM-TRAN (NONMEM TRANslator), a
-standalone component of NONMEM for input parsing that is
-essentially used in all modern models. However, before that we would
-like to present a /mental model/ to help user understand how NONMEM processes input.
+Before we dive into NONMEM syntax, we first go through the
+/mental model/ of how NONMEM processes input. This model does not
+cover every behavior of NONMEM run but can serve as a launchpad to
+more complicated features.
 
-NONMEM treats input as a series of /events/. User can
-specify events through a data file or in the model. NONMEM processes
-these events one after another, in the order of the event time. After
-finishing one subject's events, it moves to next subject and repeat [fn:3].
+NONMEM treats input as a series of /events/, specified
+in a data file [fn:4].
+The events are processes one after another, in the order of the event
+time and subjects in the data file: NONMEM
+processes one subject's events and then moves to next one [fn:3].
 
-By "processing", we mean that NONMEM calls an internal program ~PRED~, or
-its specialized (for popPK models) version ~PK~ and ~ERROR~. These
-programs assemble subject-level and observation-level information
-and move the system from one event to next. They are called on every
-subject, one event after another. This is often referred in documentation as "~PK~
-call" or "~PRED~ call".
+NONMEM processes the events to extract and assembe subject-level
+and observation-level information. It is done through
+program "PK" and "ERROR", both are specialized from the general
+program "PRED" (for prediction). Therefore
+these programs are called on every event. We refer them as "~PK~
+calls" or "~PRED~ calls".
 
 When the subject-level and observation-level information changes, the
-above event-by-event calls will be repeated. This is typical during
-parameter estimation: when population parameters are
-be updated, NONMEM processes the events over and over,
-until the termination of the estimation. Therefore during a run
-NONMEM often calls ~PRED~ (or ~PK~ & ~ERROR~) many times.
+PK/PRED calls will have to be repeated. This is typical during
+parameter estimation: when NONMEM updates population parameters and
+applies them to the events, and in turn updates each subject's PK parameters and predictions,
+until the estimation ends. In short, in a typical run
+NONMEM makes many PK calls.
 
-#+caption: Figure 3.0. NONMEM processes subject events ordered in time. On each event it calls program ~PK~ and ~ERROR~. The process is repeated during parameter estimation, symbolized here as the population parameter /\theta/ is updated through estimation iterations. At the moment NONMEM is processing event 4 of the first subject, during estimation iteration /i/.
+#+caption: Figure 3. NONMEM processes events and calls ~PK~ and ~ERROR~ programs. This is repeated during parameter estimation, symbolized here as the population parameter /\theta/ is updated from iteraction \(i\) to \(i+1\). At the moment NONMEM is processing event 4 of the first subject, during estimation iteration \(i\).
 #+ATTR_HTML: :style margin:20px 20px 20px 0px;
 @@html:<img src="/docs/img/nm-process.png">@@
 @@latex:\includegraphics[width=0.8\textwidth]{nm-process.png}@@
 
 * Data and model
-NM-TRAN takes its input from two files:
+Now we are ready to discuss data and modeling syntax.
+
+All modern NONMEM models are written in NM-TRAN syntax. NM-TRAN stands
+for NONMEM TRANslator. It is a separate program that handles
+translation of NONMEM model to Fortran programs. It
+uses two input files:
 - NM-TRAN control stream,
 - NM-TRAN data set.
-and creates three things: a /NONMEM data set/, a /NONMEM control
-stream/ [fn:1], and necessary subroutines. For example, it uses the data file input and creates NONMEM data file FDATA
-[fn:2]. The table below lists some files that NM-TRNA generates.
-
+to output
+- /NONMEM data set/ [fn:2].
+- /NONMEM control stream/ [fn:1],
+- necessary subroutines,
+including (see [[file:/docs/reference-manual/files/][Reference manual]] for additional files and details):
 | FILE    | Content                        | Usage            |
 |---------+--------------------------------+------------------|
 | FDATA   | NONMEM data set                | NONMEM input     |
@@ -56,10 +62,9 @@ stream/ [fn:1], and necessary subroutines. For example, it uses the data file in
 | FSTREAM | NONMEM file stream             | NONMEM input     |
 | FREPORT | report file                    | Informational    |
 
-See [[file:/docs/reference-manual/files/][Reference manual]] for additional files and details.
 
-Usinig the files created by NM-TRAN, NONMEM fits the model and
-generates a number of output files.
+Then NONMEM uses these files in its run and
+generates its own outputs. Most modeling practices only deal with these final output files.
 
 If an Model Specification File (MSF) is output, and intermediate output with iteration summaries
 is requested (i.e., ~$ESTIM~ options MSFI and PRINT are used), then
@@ -88,6 +93,8 @@ the input data. The records in FDATA.csv may differ from those in
 FDATA in the following cases. If REPL/REPL_ is used, the replicated
 form of the data will appear in FDATA.csv.
 
-[fn:3] NONMEM allows customization of event processing: user can
-choose to skip events or treat events differently. This does not
-broadly change the mental picture we are describing.
+[fn:3] Event processing can be customized: user can
+choose to skip events or treat events differently.
+
+[fn:4] The events can also be specified in the model, such as by using
+[[/docs/reference-manual/api/variables/#mtime][model event time]]. We do not consider advanced features like that here.
