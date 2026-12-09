@@ -14,18 +14,16 @@ weight: 1
 :PROPERTIES:
 :CUSTOM_ID: mixed_form
 :END:
-In NONMEM, we assume sampled individuals are
-different due to /fixed/ and /random/
-effects. The modeling framework based on this assumption is called /mixed-effects/ modeling.
-Specifically, for a sample of \(N\) individuals we consider a function \(f()\) of known quantities
+In population pharmacokinetics (PK) and pharmacodynamic (PD) models, we assume individuals
+differ because their PK/PD parameters contain /fixed/ and /random/
+effects. We call this framework /mixed-effects/ modeling.
+Specifically, for a sample of \(N\) individuals, we use function \(f()\) of known quantities
 \(x_{ij}\) (doses, covariates, time, etc) and unknown individual parameters \(\phi_i\) (clearance, volume of
-distribution, etc). Subscript \(ij\), with \(i=1\dots,N\) and \(j=1\dots,N_i\) denotes observation \(j\) for
-  individual \(i\). \(i=1,\dots,N\). \(f(x_{ij}, \phi_i)\), the so called
-/structure model/, is used to predict
-observation \(y_{ij}\) (plasma concentration, drug effect, etc). Since
-in reality this prediction cannot
-account for all the variability of \(y_{ij}\), it needs to be
-complemented with a /residual error/ model (see plot below), such that
+distribution, etc) to predict observation \(y_{ij}\) (plasma concentration, drug effect, etc). Here subscript \(ij\) (\(i=1\dots,N\) and \(j=1\dots,N_i\) ) denotes observation \(j\) of
+  individual \(i\). We call the functional form of \(f(x_{ij}, \phi_i)\)
+/structural model/. Because \(f()\)
+cannot fully explain the variability in the observations, we introduce
+a /residual error/ term (see plot below), such that
 #+index: Residual error
 #+index: Residual error!EPS
 \begin{equation}
@@ -41,10 +39,12 @@ We note the the following.
   \(N_{\text{obs}}=\sum_iN_i\). In general individuals do not have the
   same number of observations: \(N_i\ne N_k\) when \(i\ne k\).
 
-- The term "nonlinear" in "nonlinear mixed-effects model" is related
-  to \(f()\) being nonlinear with respect to its arguments.
+- In nonlinear mixed-effects models, nonlinearity refers to
+  the nonlinear dependence of \(f()\) on the model parameters. Such
+  nonlinearity may arise from the structural model and/or the individual
+  parameter model (see below).
 
-- For the residual error, We assume that \(\epsilon_{ij}\) follows a multivariate normal
+- For the residual error, we assume that \(\epsilon_{ij}\) follows a multivariate normal
   distribution [fn:3],
   #+index: Residual error!SIGMA
   $$
@@ -58,7 +58,7 @@ We note the the following.
   following examples.
   + \(\epsilon_{ij}\) is a scalar and \(h()\equiv 1\). This represents
     homoscedastic residual error: all the observations
-    \(y_{ij}\) share a same normally distributed residual error. This
+    \(y_{ij}\) share the same normally distributed residual error. This
     is sometimes referred to as additive residual error model. See
     plot below.
     #+CAPTION: Additive residual error model. The middle line is \(f()\) prediction; the outer lines give the approximated "envelope" for additive errors. The vertical distance from the prediction line to either outer line does not change with time \(t\).
@@ -106,7 +106,7 @@ perturbation \(\eta_i\) as the deviation from  \(\bar{\phi}_i\).
 \phi_{i} = \mu(z_{i}, \theta) + \eta_{i}.
 \end{equation}
 
-- We refer \(z_i\) as the /fixed effects/, \(\theta\) the /fixed effect
+- We refer to \(z_i\) as the /fixed effects/, \(\theta\) the /fixed effect
   parameters/ [fn:1] [fn:2], and \(\eta_i\) the /random effects
   parameters/. By calling \(\mu(z_i, \theta)\) "typical" we mean that
   it is same for individuals with same covariates \(z_{i}\), e.g.
@@ -119,7 +119,7 @@ perturbation \(\eta_i\) as the deviation from  \(\bar{\phi}_i\).
 #+index: THETA
 #+index: ETA
 #+index: PHI
-- A nonlinear \(\mu()\) contributes further to the nonlinearity of the problem.
+- A nonlinear \(\mu()\) with respect to \(\theta\) contributes to the nonlinearity of the problem.
 
 - NONMEM assumes all \(\eta_i\)'s follow a multivariate normal
   distribution [fn:3],
@@ -139,12 +139,12 @@ perturbation \(\eta_i\) as the deviation from  \(\bar{\phi}_i\).
   \(\epsilon\) in this term. This behavior is accounted for when the
   estimation option ~INTERACTION~ is used in NONMEM. By default this
   option is not activated, and the estimation is based on residual
-  error \(h(x, \phi|_{\eta=0})\epsilon\). We recommend always use
-  ~INTERACTION~.
+  error \(h(x, \phi|_{\eta=0})\epsilon\). We recommend always using the
+  ~INTERACTION~ option.
 #+index: INTERACTION
 
 ** Covariate models
-We call the structure for \(\mu()\) "covariate models". Below we
+We call the functional form of \(\mu()\) "covariate models". Below we
 discuss a few common
 ones in PK applications. For the notation, assume \(\phi\)
 has clearance CL as one of its elements,
@@ -183,8 +183,7 @@ $$
 $$
 *** Multiplicative model
 Multiplicative models are linear models on a logarithmic scale.
-For example, when we study patients with a very wide range of weights
-, we might postulate that the metabolic clearance vary nonlinearly with weight:
+For example, when we study patients with a wide range of body weights, we might postulate that the metabolic clearance vary nonlinearly with weight:
 #+index: Multiplicative model
 $$
 \log(\tilde{\text{CL}}_{\text{met}}) = \theta_1 + \theta_2\log(\text{WT}),
@@ -196,10 +195,10 @@ $$
 Note that the two sets of \(\theta\)'s are not the same, but since
 they are unknown parameters we can transform them and fit either set
 in a model. This /reparameterization/ is common in statistical modeling.
-*** Saturation Models
+*** Saturation models
 #+index: Saturation model
-One can use hyperbolic model for staturable processes.
-For example, considered in addition a second drug is administored, with its steady-state plasma
+A hyperbolic model can be used to describe saturable processes.
+For example, consider a situation in which a second drug is administered, with its steady-state plasma
 concentration, \(\text{Cpss}_2\), known and given in the data set.
 If it is believed to be an inhibitor of the
 metabolism of the study drug, one might consider
@@ -208,19 +207,19 @@ $$
 \tilde{\text{CL}}_{\text{met}}=\text{WT} \left(\theta_1-\frac{\theta_2 \text{Cpss}_2}{\theta_3 + \text{Cpss}_2}\right)
 $$
 
-The relationshiup is shown in figure below.  The inhibition is expressed by the
+The relationship is illustrated in the figure below.  The inhibition is expressed by the
 ratio occurring within the brackets and is a concave hyperbola,
-asymptoting to a maximum value equal to \(\theta_1-\theta_2\) when
+asymptoting to a maximum value equal to \(\text{WT}(\theta_1-\theta_2)\) when
 \(\text{Cpss}_2 >> \theta_3\).  This is the same form of the Michaelis-Menten model.
 
 @@html:<img src="/docs/img/fig4.1.ubuntu.epsi.png">@@
 @@latex:\includegraphics[width=0.5\textwidth]{fig4.1.ubuntu.epsi.png}@@
 
 *** Indicator variables
-For an example of indicator variable, consider a binary variable HF that flags
-the presence of heart failure: as HF=0 for "present" and HF=1 for
-"absent". To model heart failure
-affected CL_{met}, we do [fn:5]
+For an example of indicator variables, consider a binary variable HF that flags
+the presence of heart failure: ~HF=0~ for "absent" and ~HF=1~ for
+"present". To model the effect of heart failure
+on CL_{met}, we use [fn:5]
 $$
 \tilde{\text{CL}}_\text{met} = (\theta_1 - \theta_2\text{HF})\text{WT}.
 $$
@@ -230,29 +229,31 @@ See details in "Cookbook: Indicator variables".
 Under NONMEM nomenclature, there are two levels of random effects,
 \(\eta\) and \(\epsilon\):
 
-- \(\eta\) in the parameter model accounts for the /inter-individual/
+- \(\eta\) in the parameter model accounts for the /interindividual/
   variability in \(\phi\) that is not explained by \(\mu(z_i, \theta)\);
-- \(\epsilon\) accounts for the /intra-individual/ variability that is
+- Residual variability representns deviations between observation and
+  model prediction that are not accounted for by the structural model
+  and interindividual variability. Therefore, \(\epsilon\)  the /intraindividual/ variability that is
   not explained by \(f(x_{ij}, \phi_i)\), thus formulates the error model.
 
-The interindividual variability can arise from
-- the approximate nature of \(\mu()\) to express the relation between
+Interindividual variability can arise because
+- \(\mu()\) only approximates the relationship between
   covariates \(z\) and individual parameters \(\phi\);
-- the covariates \(z\) contain measurement error.
+- covariates \(z\) contain measurement error.
 
-The intraindividual variability can arise from
-- the approximate nature of the structure model \(f()\);
+Intraindividual variability can arise because
+- the structural model \(f()\) only approximates the PK/PD process;
 - observed quantities \(x\) contain measurement error;
-- the pharmacokinetic responses \(y\) contain measurement error (assay error).
+- the responses \(y\) contain measurement error, e.g. assay error.
 
 *** Models for Interindividual variability
 NONMEM uses \(\eta\) to describe interindividual variability.
 Its covariance matrix \(\Omega\) is symmetric and
 positive-semidefinite. NONMEM utilizes the symmetry so that only the
-/lower triangular elements/ are used to specifiy =OMEGA=. For example,
+/lower triangular elements/ are used to specify =OMEGA=. For example,
 in a two-compartment model we can have \(\eta=(\eta_{k10}, \eta_{k12},
 \eta_{k21})\) for the elimination and transfer coefficients. Then
-\(\Omega\) will be a 3x3 matrix but =OMEGA= contains only 6 elements,
+\(\Omega\) will be a \(3\times 3\) matrix but =OMEGA= contains only 6 elements,
 $$
 \omega_{11}=\text{var}(\eta_{k10}),\quad
 \omega_{22}=\text{var}(\eta_{k12}),\quad
@@ -262,12 +263,12 @@ for diagonal, and
 $$
 \omega_{21}=\text{cov}(\eta_{k10}, \eta_{k12}), \quad
 \omega_{31}=\text{cov}(\eta_{k10}, \eta_{k21}), \quad
-\omega_{23}=\text{cov}(\eta_{k12}, \eta_{k21})
+\omega_{32}=\text{cov}(\eta_{k12}, \eta_{k21})
 $$
 for off-diagonal.
 
 **** Additive model
-An additive model, for example for volumn of distribution V:
+An additive model, for example for volume of distribution V:
 
 $$
 \text{V}=\tilde{\text{V}}+\eta
@@ -282,7 +283,7 @@ proportional error model, a multiplicative model such as
 $$
 \text{V}=\tilde{\text{V}}(1+\eta)
 $$
-does not change \(\omega\) when unit of V is alterered.
+The variance \(\omega\) remains unchanged when the units of V are changed.
 
 **** Exponential model
 Exponential model is additive model on log scale.
@@ -291,7 +292,7 @@ $$
 \rightarrow\quad
 \text{V} = \tilde{\text{V}}\exp(\eta).
 $$
-It does not change \(\omega\) when unit of V is alterered.
+It does not change \(\omega\) when unit of V is altered.
 
 *** Generalized formulation
 :PROPERTIES:
@@ -307,7 +308,7 @@ greatly. Even though the variation
 is actually due to a potentially measurable fixed effect
 (hepatic function), when such information is not
 available, \(\eta\) must account for the difference in variability in
-the two grups.  One approach to do this is through indicator variable
+the two groups.  One approach to do this is through indicator variable
 ICU: ICU=1 for ICU patients and ICU=0 otherwise, and metabolic
 clearance model [fn:6]
 
@@ -327,12 +328,12 @@ one \(\eta\)'s (\(\eta\)_{1-3} here), and not in the form of
 for \(\eta\) is not applicable is when \(\phi\) is associated with
 \(\eta\) nonlinearly.
 
-Hence we want to generalize the parameter model, so that [fn:7]
+Therefore, we generalize the parameter model, so that [fn:7]
 
 $$
 \phi_i=\phi(z_i, \theta, \eta_i),
 $$
-in which the dimention of \(\phi_i\) and \(\eta_i\) can be different.
+in which the dimension of \(\phi_i\) and \(\eta_i\) can be different.
 
 ** Population mixed effects model
 #+index: Mixed effects model
@@ -355,8 +356,8 @@ we use NONMEM's built-in models.
   - Control record ~$THETA~, ~$OMEGA~, ~$SIGMA~ specify the initial estimate and
     constraints of \(\theta\), \(\Omega\), and \(\Sigma\), respectively.
 
-All the mentioned control records will be discussed in the next part
-of the guide.
+All the control records mentioned above are discussed in the next part
+of this guide.
 
 To express PK models in the above form, consider the example of
 one-compartment model with dose at the central compartment.
@@ -391,7 +392,7 @@ fixed and random effects
 
 [fn:1] The nomenclature can be confusing in statistical literature, as
 often \(\theta\) is also called the "fixed effects",
-and the value of \(\theta\) "fixed effects size". In this document we
+and the value of \(\theta\) "fixed-effects size". In this document we
 try to make the context clear whenever those terms are used.
 [fn:2] Later on we will discuss situations when not all \(\theta\)'s are associated with \(\mu\) or \(\eta\) in this way.
 [fn:3] In this document we use symbol \(\sim\) to indicate a distribution statement. This is common in statistical literature.
