@@ -9,7 +9,7 @@ weight: 3
 {{< katex >}}{{< /katex >}}
 
 * Likelihood and MLE
-So far we have learned that a NONMEM model consists of (omitting subscripts)
+So far we have learned that a NONMEM model consists of
 $$
 y_{ij} = f(x_{ij}, \phi_i, t) + h(x_{ij}, \phi_i)^T\epsilon_{ij},
 $$
@@ -25,7 +25,7 @@ to be able to estimate the unknown parameters, we will need assess
 if one set of parameters is more /plausible/ than another. This
 is where the concept of /likelihood/ comes into play.
 
-To simplify presentation, we assume homoscedasticity (\(h(\cdot)\equiv
+For simplicity, we assume homoscedastic residual errors (\(h(\cdot)\equiv
 1\)) so that \(\Sigma\) has only one element \(\sigma^2\), the
 variance of \(\epsilon_{ij}\) 's. Then we have
 $$
@@ -48,8 +48,8 @@ p(y_{i}|\phi_i, \sigma)=\prod_{j=1}^{N_i}p(y_{ij}|\phi_i, \sigma).
 # L(\phi_i, \sigma; y_{i})=\prod_{j=1}^{N_i}p(y_{ij}|\phi_i, \sigma).
 
 
-The above equation accounts for (homoscedastic) intra-individual
-variability but not the inter-individual variability. For that we
+The above equation accounts for (homoscedastic) intraindividual
+variability but not the interindividual variability. For that we
 expand \(\phi_i=\mu(z_i, \theta)+\eta_i\) and introduce \(\eta_i \sim
 \text{MultiNormal}(0, \Omega)\):
 \begin{equation}
@@ -103,7 +103,7 @@ L(\theta, \Omega,\sigma)=\prod_{i=1}^{N}L_i(\theta, \Omega,\sigma; y_i)
 
 Since the likelihood function describes the plausibility of population
 parameters, we can estimate the parameters by seeking the values that
-maximize the likelihood. This approach of point estimation is called
+maximize the likelihood. This estimation is called
 Maximum Likelihood Estimation (MLE).
 It is implemented in NONMEM by equivalently minimizing
 \(-2\mathcal{L}\), where \(\mathcal{L}\) is the log-likelihood
@@ -125,22 +125,22 @@ See [[file:/docs/user-guide/advanced/bayesian/#ebe][Bayesian methods]] on how th
 calculated in MLE, using empirical bayes estimation (EBE) (aka posthoc
 estimation).
 
-** Least-square method
-MLE is in fact equivalent to the extended least-square (ELS) method,
+** Least-squares method
+MLE contains the extended least-squares (ELS) method,
 an estimation that seeks to minimize
 $$
 \sum_{i,j}\left(
-\frac{(y_{ij}-f(x_{ij},\phi_i))^2}{\sigma^2} + \log(\sigma^2),
+\frac{(y_{ij}-f(x_{ij},\phi_i))^2}{\sigma^2} + \log(\sigma^2).
 \right)
 $$
-a weighted least square objective function with penalty.
+This is a weighted least-squares objective function with penalty.
 For each observation, the squared difference between observation \(y\) and
   prediction \(f()\) is weighted by the inverse of the variance ("precision");
-the log term penalizes the weight so that it would not become
+the logarithmic term penalizes the weight so that it would not become
   arbitrarily small. The above expression is exactly
-\(-2p(y_i|\phi_i, \sigma)\) from Eq.(1), with the additive constants removed.
-
-In fact, the original ELS uses a particular form of residual error
+\(-2p(y_i|\phi_i, \sigma)\) from Eq.(1), with the additive constants
+removed. Note that the above objective function does not incorporate the
+interindividual variability. In fact, the original ELS uses a particular form of residual error
 $$
 \upsilon f(x_{ij}, \phi_i)^{\xi},
 $$
@@ -153,7 +153,7 @@ Let vector \(p=(p_1,p_2,\dots, p_n)\) be the collection of all the
  entries of \( (\theta, \Omega, \Sigma) \), and
 \(\hat{p}=(\hat{p}_1,\hat{p}_2,\dots,\hat{p}_n)\) the corresponding
  MLE solution. NONMEM provides control record ~$COVARIANCE~ to estimate
- the accuracy of \(\hat{p}\), based on approximated \(\mathcal{I}^{-1}\),
+ the precision of \(\hat{p}\), based on approximated \(\mathcal{I}^{-1}\),
  the inverse of the Fisher Information Matrix (FIM) \(\mathcal{I}\).
  To do that NONMEM calculates two matrices.
 
@@ -171,7 +171,7 @@ Let vector \(p=(p_1,p_2,\dots, p_n)\) be the collection of all the
   $$
   evaluated at \(\hat{p}\). That is, \(S_i\) is the outer product of the gradient of individual
   OFV with respect to \(p\). \(S\) is an approximation of the
-  empirical Fisher Information matrix except a constant coefficient.
+  empirical Fisher Information Matrix (FIM) except a constant coefficient.
 
 Under the assumption that the random effects are normally distributed, \(R/N\) and
   \(S/N\) converge to a same matrix when \(N\rightarrow \infty\), and the
@@ -181,30 +181,30 @@ assumption, matrix \(R^{-1}SR^{-1}\) is a covariance matrix estimate.
 This is the default estimation in NONMEM but users have option to
   choose \(R^{-1}\) or \(S^{-1}\) in the ~$COVARIANCE~ record.
 
-** Goodness-of-Fit
-NONMEM always outputs three Goodness-of-Fit (GoF) quantities: prediction, residual, and weighted residual.
-
-The prediction ("PRED" in NONMEM output) is the result of \(f()\)
-based on /population estimates/. In other words, it is computed at the
-estimated population mean by setting \(\eta=0\):
+** Goodness-of-fit
+By default, ~$TABLE~ output appends ~DV~ (observation), ~PRED~
+(prediction), ~RES~ (raw
+residual), and ~WRES~ (weighted residual). Recall that
+~PRED~ is the /population prediction/, the result of \(f()\)
+assuming \(\eta=0\):
 $$
 \text{PRED}_{ij} = f(x_{ij}, \mu(z_i, \hat{\theta}))
 $$
 
-The residual ("RES" in NONMEM output) is difference between observation and PRED:
+~RES~ is the difference between ~DV~ and ~PRED~:
 $$
 \text{RES}_{ij} = y_{ij} - \text{PRED}_{ij}
 $$
 
-Since in application RES is inevitably correlated,
-often the weighted residuals ("WRES" in NONMEM output) serves as an attempted alternative.
+Because residuals may be correlated within an individual,
+often the weighted residuals ~WRES~ serves as an attempted alternative.
 $$
 \text{WRES}_{i}={\text{cov}^{-1/2}(y_i)}{\text{RES}_i}
 $$
 Here \(\text{cov}^{1/2}\) denotes the matrix square root of the
 covariance matrix, and \(\text{cov}^{-1/2}\) the inverse of the matrix
 square root. Note here we only have individual subscript,
-therefore the WRES and \(y\) in the definition are in general vectors
+therefore the ~WRES~ and \(y\) in the definition are in general vectors
 (for multiple observation of subject /i/). Note that the structure of
 \(\text{cov}\) depends on \(\text{OFV}\).
 
@@ -270,7 +270,7 @@ One can request additional quantities with ~$TABLE~.
   \frac{1}{n_i}\sum\left[h|_{\eta_i^{(k)}}\hat{\Sigma}h|_{\eta_i^{(k)}}^T + (f|_{\eta_i^{(k)}}-\text{EPRED}_i)(f|_{\eta_i^{(k)}}-\text{EPRED}_i)^T\right]
   $$
 
-- ECWRES. Similar to EWRES, but with covarinace matrix for the
+- ECWRES. Similar to EWRES, but with covariance matrix for the
   residual error evaluated at \(\hat{\eta}_i\) instead of samples means.
   $$
   \text{cov}(y_i) =
@@ -279,7 +279,7 @@ One can request additional quantities with ~$TABLE~.
 
 - NPD, NPDE @@latex:\cite{comets_computing_2008,nguyen_extension_2012}@@ @@html:[1,3]@@. Based on the fact that should the observations be
   generated from the estimated parameters (in other words the
-  estimation was perfect), the cumulated distribution function (CDF)
+  estimation was perfect), the cumulative distribution function (CDF)
   of the residual error would follow the uniform distribution on [0,
   1]. We can estimate the CDF by generating predictions through Monte
   Carlo simulation, and test its uniformity. NPD takes the approach of
@@ -297,7 +297,7 @@ One can request additional quantities with ~$TABLE~.
   NPDE is the decorrelated version of NPD, takes into account within-subject correlations.
 
 # comment the following section for latex export
-** Reference
+** References
 # use the following to error latex export as a reminder
 #+BEGIN_HTML
 #+END_HTML
@@ -310,8 +310,8 @@ Computer Methods and Programs in Biomedicine, 24, pp. 2187–2197.
 [3] T. H. T. Nguyen, E. Comets, and F. Mentré, /Extension of NPDE for evaluation of nonlinear mixed effect models in presence of data below the quantification limit with applications to HIV dynamic model/, 39, pp. 499–518.
 
 [fn:1] The conditional mode ETAs are also known as conditional
-parametric ETAs (CPE), empirical bayes estimates (EBE), posthoc
-estimates of ETAs, or mode a posteriori (MAP) estimates.
+parametric ETAs (CPE), empirical Bayes estimates (EBE), POSTHOC
+estimates of ETAs, or maximum a posteriori (MAP) estimates.
 
 [fn:2] OFV in NONMEM in fact is not the same as \(-2\mathcal{L}\): OFV
 approximates \(-2\mathcal{L}\) so that
@@ -321,9 +321,9 @@ $$
 \text{arg}\,\text{min}_{\theta, \Omega, \Sigma}\,\text{OFV}\approx\text{arg}\,\text{min}_{\theta, \Omega, \Sigma}\,(-2\mathcal{L}).
 $$
 The approximation is unbiased in predicted individual mean responses
-that are based on \(\hat{\eta}=0\) and
-\(\epsilon=0\). That is, the prediction is for the "typical"
-reponses of individuals with same fixed effects. In addition, one can
+with \(\hat{\eta}=0\) and
+\(\epsilon=0\). This is the prediction for a "typical"
+individual with specified covariates and other model inputs. In addition, one can
 also use the estimates \(\hat{\theta}\), \(\hat{\Omega}\), and \(\hat{\Sigma}\) to
 calculate the covariance matrix (hence the standard error) of
 individual predictions.
