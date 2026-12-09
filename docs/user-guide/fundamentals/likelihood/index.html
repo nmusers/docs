@@ -12,7 +12,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content=" Likelihood and MLE To summarize the previous two chapters, in NONMEM nomenclature, a model consists of a structure component $$ y = f(x, \phi, t) &#43; h(x_{ij}, \phi_i)\epsilon, $$ and a statistical component $$ \phi = \mu(z, \theta, \eta). $$ This formulation in fact describes the likelihood. To simplify presentation, let us assume homoscedasticity so that \(h(\cdot)\equiv 1\) . Let \(p(y_i|\phi_i, \Sigma_i)\) be the likelihood for individual i, as a function of the individual parameter \(\phi_i\) and diagonal matrix \(\Sigma_i\). Then the NONMEM assumption that \(y_i\) is multivariate normal can be expressed as $$ p(y_i|\phi_i, \Sigma_i) \propto \det(\Sigma_i)^{1/2}\exp\left[ -\frac{1}{2}(y_i-f(x, \phi_i, t))^T\Sigma_i^{-1}(y_i-f(x, \phi_i, t)) \right]. $$ Assume \(\phi_i=\mu(z_i, \theta)&#43;\eta_i\) and recall that \(\eta_i\) also has multivariate normal distribution, we have $$ p(\phi_i | \theta, \Omega) \propto \det(\Omega)^{1/2}\exp\left[ -\frac{1}{2}\eta_i^T\Omega\eta_i \right], $$ then the individual likelihood is
+<meta name="description" content=" Likelihood and MLE So far we have learned that a NONMEM model consists of (omitting subscripts) $$ y_{ij} = f(x_{ij}, \phi_i, t) &#43; h(x_{ij}, \phi_i)^T\epsilon_{ij}, $$ and $$ \phi_i = \phi(z_i, \theta, \eta_i). $$ We also know that \(f()\) essentially describes the solution of an ODE. We even mentioned $PRED/$PK/$ERROR control records are used for modeling. However, we did not say how to utilize the statistical aspect of the model. For example, to be able to estimate the unknown parameters, we will need assess if one set of parameters is more plausible than another. This is where the concept of likelihood comes into play.
 ">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
@@ -20,7 +20,7 @@
 <meta name="format-detection" content="telephone=no"><meta property="og:url" content="https://nmusers.github.io/docs/user-guide/fundamentals/likelihood/">
 	<meta property="og:site_name" content="NONMEM Documentation">
 	<meta property="og:title" content="Likelihood and MLE">
-	<meta property="og:description" content="Likelihood and MLE To summarize the previous two chapters, in NONMEM nomenclature, a model consists of a structure component $$ y = f(x, \phi, t) &#43; h(x_{ij}, \phi_i)\epsilon, $$ and a statistical component $$ \phi = \mu(z, \theta, \eta). $$ This formulation in fact describes the likelihood. To simplify presentation, let us assume homoscedasticity so that \(h(\cdot)\equiv 1\) . Let \(p(y_i|\phi_i, \Sigma_i)\) be the likelihood for individual i, as a function of the individual parameter \(\phi_i\) and diagonal matrix \(\Sigma_i\). Then the NONMEM assumption that \(y_i\) is multivariate normal can be expressed as $$ p(y_i|\phi_i, \Sigma_i) \propto \det(\Sigma_i)^{1/2}\exp\left[ -\frac{1}{2}(y_i-f(x, \phi_i, t))^T\Sigma_i^{-1}(y_i-f(x, \phi_i, t)) \right]. $$ Assume \(\phi_i=\mu(z_i, \theta)&#43;\eta_i\) and recall that \(\eta_i\) also has multivariate normal distribution, we have $$ p(\phi_i | \theta, \Omega) \propto \det(\Omega)^{1/2}\exp\left[ -\frac{1}{2}\eta_i^T\Omega\eta_i \right], $$ then the individual likelihood is">
+	<meta property="og:description" content="Likelihood and MLE So far we have learned that a NONMEM model consists of (omitting subscripts) $$ y_{ij} = f(x_{ij}, \phi_i, t) &#43; h(x_{ij}, \phi_i)^T\epsilon_{ij}, $$ and $$ \phi_i = \phi(z_i, \theta, \eta_i). $$ We also know that \(f()\) essentially describes the solution of an ODE. We even mentioned $PRED/$PK/$ERROR control records are used for modeling. However, we did not say how to utilize the statistical aspect of the model. For example, to be able to estimate the unknown parameters, we will need assess if one set of parameters is more plausible than another. This is where the concept of likelihood comes into play.">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="user-guide">
@@ -28,9 +28,9 @@
 
 
 	<meta itemprop="name" content="Likelihood and MLE">
-	<meta itemprop="description" content="Likelihood and MLE To summarize the previous two chapters, in NONMEM nomenclature, a model consists of a structure component $$ y = f(x, \phi, t) &#43; h(x_{ij}, \phi_i)\epsilon, $$ and a statistical component $$ \phi = \mu(z, \theta, \eta). $$ This formulation in fact describes the likelihood. To simplify presentation, let us assume homoscedasticity so that \(h(\cdot)\equiv 1\) . Let \(p(y_i|\phi_i, \Sigma_i)\) be the likelihood for individual i, as a function of the individual parameter \(\phi_i\) and diagonal matrix \(\Sigma_i\). Then the NONMEM assumption that \(y_i\) is multivariate normal can be expressed as $$ p(y_i|\phi_i, \Sigma_i) \propto \det(\Sigma_i)^{1/2}\exp\left[ -\frac{1}{2}(y_i-f(x, \phi_i, t))^T\Sigma_i^{-1}(y_i-f(x, \phi_i, t)) \right]. $$ Assume \(\phi_i=\mu(z_i, \theta)&#43;\eta_i\) and recall that \(\eta_i\) also has multivariate normal distribution, we have $$ p(\phi_i | \theta, \Omega) \propto \det(\Omega)^{1/2}\exp\left[ -\frac{1}{2}\eta_i^T\Omega\eta_i \right], $$ then the individual likelihood is">
+	<meta itemprop="description" content="Likelihood and MLE So far we have learned that a NONMEM model consists of (omitting subscripts) $$ y_{ij} = f(x_{ij}, \phi_i, t) &#43; h(x_{ij}, \phi_i)^T\epsilon_{ij}, $$ and $$ \phi_i = \phi(z_i, \theta, \eta_i). $$ We also know that \(f()\) essentially describes the solution of an ODE. We even mentioned $PRED/$PK/$ERROR control records are used for modeling. However, we did not say how to utilize the statistical aspect of the model. For example, to be able to estimate the unknown parameters, we will need assess if one set of parameters is more plausible than another. This is where the concept of likelihood comes into play.">
 	<meta itemprop="dateModified" content="2026-09-13T14:43:29-07:00">
-	<meta itemprop="wordCount" content="1642">
+	<meta itemprop="wordCount" content="1717">
 
 <title>Likelihood and MLE • NONMEM Documentation</title>
 <link rel="icon" href="/docs/favicon.svg" type="image/svg+xml">
@@ -42,7 +42,7 @@
 <link rel="stylesheet" href="/docs/book.min.cd4e647da92db99c6ebffa4a73b162522c3b9dfbc30d6570d9df272667f71df3.css" integrity="sha256-zU5kfaktuZxuv/pKc7FiUiw7nfvDDWVw2d8nJmf3HfM=" crossorigin="anonymous">
 
 
-<script type="module" src="/docs/en.search.min.573144e0c094fba536e9f74c89a6cd77ef0daa469525669b9eaaefc2fca95c76.js" integrity="sha256-VzFE4MCU&#43;6U26fdMiabNd&#43;8NqkaVJWabnqrvwvypXHY=" crossorigin="anonymous"></script>
+<script type="module" src="/docs/en.search.min.3b0b78dace9ce623b9231534a16cb804971f2acc33a12eb1bf121c644ab3f9a7.js" integrity="sha256-Owt42s6c5iO5IxU0oWy4BJcfKswzoS6xvxIcZEqz&#43;ac=" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&family=Lora:wght@500..700&display=swap">
@@ -1584,76 +1584,105 @@
 Likelihood and MLE
 </h2>
 <div id="outline-text-headline-1" class="outline-text-2">
-<p>To summarize the previous two chapters, in NONMEM nomenclature, a model consists of a structure component
+<p>So far we have learned that a NONMEM model consists of (omitting subscripts)
 $$
-y = f(x, \phi, t) + h(x_{ij}, \phi_i)\epsilon,
+y_{ij} = f(x_{ij}, \phi_i, t) + h(x_{ij}, \phi_i)^T\epsilon_{ij},
 $$
-and a statistical component
+and
 $$
-\phi = \mu(z, \theta, \eta).
+\phi_i = \phi(z_i, \theta, \eta_i).
 $$
-This formulation in fact describes the likelihood. To simplify
-presentation, let us assume homoscedasticity so that \(h(\cdot)\equiv
-1\) . Let \(p(y_i|\phi_i, \Sigma_i)\) be the likelihood for individual <em>i</em>, as a function of the
-individual parameter \(\phi_i\) and diagonal matrix
-\(\Sigma_i\). Then the NONMEM assumption that \(y_i\)
-is multivariate normal can be expressed as
+We also know that \(f()\) essentially describes the solution of an
+ODE. We even mentioned <code>$PRED/$PK/$ERROR</code> control records are used
+for modeling. However, we did not say how to utilize the statistical
+aspect of the model. For example,
+to be able to estimate the unknown parameters, we will need assess
+if one set of parameters is more <em>plausible</em> than another. This
+is where the concept of <em>likelihood</em> comes into play.</p>
+<p>
+To simplify presentation, we assume homoscedasticity (\(h(\cdot)\equiv
+1\)) so that \(\Sigma\) has only one element \(\sigma^2\), the
+variance of \(\epsilon_{ij}\) &#39;s. Then we have
 $$
-p(y_i|\phi_i, \Sigma_i) \propto \det(\Sigma_i)^{1/2}\exp\left[
--\frac{1}{2}(y_i-f(x, \phi_i, t))^T\Sigma_i^{-1}(y_i-f(x, \phi_i, t))
+\epsilon_{ij}=y_{ij}-f(x_{ij},\phi_i,t_{ij}) \sim \mathcal{N}(0, \sigma^2).
+$$
+Let \(p(y_{ij}|\phi_i, \sigma)\)
+be the probabilty of \(y_{ij}\) given
+\(\phi_i\) and
+\(\sigma\). Equivalently we have
+$$
+p(y_{ij}|\phi_i, \sigma) = \frac{1}{\sqrt{2\pi\sigma^2}}\exp\left[
+-\frac{(y_{ij}-f(x_{ij},\phi_i,t_{ij}))^2}{2\sigma^2}
 \right].
 $$
-Assume \(\phi_i=\mu(z_i, \theta)+\eta_i\) and recall that \(\eta_i\)
-also has multivariate normal distribution, we have
-$$
-p(\phi_i | \theta, \Omega) \propto \det(\Omega)^{1/2}\exp\left[
--\frac{1}{2}\eta_i^T\Omega\eta_i
-\right],
-$$
-then the individual likelihood is</p>
+Recall in general there are multiple observations for subject \(i\),
+then we have in fact (\(y_i\) is the vector of \(y_{ij}\)&#39;s )</p>
 \begin{equation}
-p(y_i|\eta_i, \Sigma_i, \theta, \Omega)=p(y_i|\phi_i, \Sigma_i)p(\phi_i | \theta, \Omega).
+p(y_{i}|\phi_i, \sigma)=\prod_{j=1}^{N_i}p(y_{ij}|\phi_i, \sigma).
 \end{equation}
-<p>In classical NONMEM methods, we fit the model by estimating the population
-parameters, with \(\eta_i\) <em>marginalized</em>, based on the indivudal
-likelihood (keep in mind that \(\phi_i\) is a function of \(\eta_i\))</p>
+<p>
+The above equation accounts for (homoscedastic) intra-individual
+variability but not the inter-individual variability. For that we
+expand \(\phi_i=\mu(z_i, \theta)+\eta_i\) and introduce \(\eta_i \sim
+\text{MultiNormal}(0, \Omega)\):</p>
 \begin{equation}
-L_i\equiv p(y_i|\Sigma_i, \theta, \Omega) = \int_{-\infty}^{\infty} p(y_i|\phi_i, \Sigma_i)p(\phi_i | \theta, \Omega)\,d\phi_i
- = \int_{-\infty}^{\infty} p(y_i|\phi_i, \Sigma_i)p(\eta_i | \Omega)\,d\eta_i,
+p(\phi_i|\theta, \Omega) = \frac{\exp\left[
+-\frac{1}{2}(\phi_i-\mu(z_i,\theta))^T\Omega^{-1}(\phi_i-\mu(z_i, \theta))
+\right]}{\sqrt{(2\pi)^N|\Omega|}}=
+\frac{\exp\left[
+-\frac{1}{2}\eta_i^T\Omega^{-1}\eta_i
+\right]}{\sqrt{(2\pi)^N|\Omega|}}=
+p(\eta_i|\Omega).
 \end{equation}
-<p>The total likelihood for the population is
+<p>
+Combining Eq.(1) and Eq.(2), we have
 $$
-L=\Pi_iL_i=L_1\times L_2\times\dots \times L_{N}.
+p(y_i, \phi_i | \theta, \Omega, \sigma)=p(y_i|\phi_i,\sigma)p(\phi_i|\theta,\Omega).
 $$
-The reason that we use &#34;proportional to&#34; (\(\propto\)) instead of &#34;equal
-to&#34; (\(=\)) is that we fit the model by maximizing the likelihood <em>L</em>, and
-this is not affected by the normalizing coefficients. In practice we actually maximize
-the log-likelihood \(\mathcal{L}\) for its superior numerical statbility and
-being simpler to work with for common distributions (from the expontential family):
+Since when conditioned on \((\theta, \Omega, \sigma)\), \(\phi_i\) is
+random only because it depends on \(\eta_i\), the above equation is
+equivalent to</p>
+\begin{equation}
+p(y_i, \eta_i | \theta, \Omega, \sigma)=p(y_i|\phi_i,\sigma)p(\phi_i|\theta,\Omega)=p(y_i|\eta_i,\theta,\sigma)p(\eta_i|\Omega).
+\end{equation}
+<p>
+This equation says that the joint probability of random effects and
+observation can be decomposed into two components: the probability of
+the random effects, and the probability of data conditioned on the
+random effects. This poses a difficulty for estimation: \(\eta_i\) (or
+\(\phi_i\)) are not observable. Random variables like \(\eta_i\) are called
+<em>nuance</em> variables in statistics. A common technique to handle nuance
+variables is to <em>marginalize</em> them: removing them from the equation by
+taking integrals. This gives the
+probability of \(y_i\):</p>
+\begin{equation}
+p(y_i|\theta, \Omega, \sigma)=\int{p(y_i|\eta_i, \theta,\sigma)p(\eta_i|\Omega)}\,d\eta_i.
+\end{equation}
+<p>Given \((\theta, \Omega, \sigma)\), the above equation describes the
+probability of observation \(y_i\). On the other hand, if we fix
+\(y_i\), it describes the plausibility of \((\theta, \Omega, \sigma)\)
+when these parameters vary. In other words, the equation defines
+a function of \((\theta, \Omega, \sigma)\). We call this function the
+individual <em>likelihood</em> of population parameters:</p>
+\begin{equation}
+L_i(\theta, \Omega,\sigma; y_i)\equiv p(y_i|\theta, \Omega, \sigma).
+\end{equation}
+<p>The <em>total likelihood</em> combines the variability contribution from the sample:</p>
+\begin{equation}
+L(\theta, \Omega,\sigma)=\prod_{i=1}^{N}L_i(\theta, \Omega,\sigma; y_i)
+\end{equation}
+<p>
+Since the likelihood function describes the plausibility of population
+parameters, we can estimate the parameters by seeking the values that
+maximize the likelihood. This approach of point estimation is called
+Maximum Likelihood Estimation (MLE).
+It is implemented in NONMEM by equivalently minimizing
+\(-2\mathcal{L}\), where \(\mathcal{L}\) is the log-likelihood
+function :
 $$
 \mathcal{L}=\sum_i\mathcal{L}_i=\sum_i\log(L_i).
 $$
-NONMEM&#39;s point estimating methods aim to adjust parameters
-to maximize \(\mathcal{L}\). These methods are called <em>maximized
-likelihood estimations</em> (MLEs), and the corresponding
-&#34;optimal&#34; parameter values <em>maximized likelihood estimates</em>,
-denoted as \(\hat{\theta}\), \(\hat{\Omega}\), and \(\hat{\Sigma}\).
-In fact, NONMEM takes one step further by minimizing an <em>objective
-function</em> \(\mathcal{T}\), as a certain approximation of
-\(-2\mathcal{L}\). Different NONMEM MLE methods
-define \(\mathcal{T}\) differently, but they all aim to simplify
-\(\mathcal{L}\) evaluation while keep the estimation &#34;close&#34; to
-the MLE solution:</p>
-<p>$$
-\text{arg}\,\text{min}_{\theta, \Omega, \Sigma}\,\mathcal{T}\approx \text{arg}\,\text{min}_{\theta, \Omega, \Sigma}\,\mathcal{-2L}=\text{arg}\,\text{max}_{\theta, \Omega, \Sigma}\,\mathcal{L}.
-$$
-The approximation is unbiased in predicted individual mean responses
-that are based on \(\hat{\eta}=0\) and
-\(\epsilon=0\). That is, the prediction is for the &#34;typical&#34;
-reponses of individuals with same fixed effects. In addition, one can
-also use \(\hat{\theta}\), \(\hat{\Omega}\), and \(\hat{\Sigma}\) to
-calculate the covariance matrix (hence the standard error) of
-individual predictions.</p>
+NONMEM refers \(-2\mathcal{L}\) as Objective Function Value (OFV) <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup>.</p>
 <p>
 In a typical PopPK analysis the likelihood is specified implicitly using
 \(\Omega\), \(\Sigma\), and various structure/variability models,
@@ -1670,44 +1699,23 @@ estimation).</p>
 Least-square method
 </h3>
 <div id="outline-text-headline-2" class="outline-text-3">
-<p>It is helpful to view the extended least-square (ELS) method used by
-classical NONMEM methods through the lens of MLE.
-To simplify presentation here we only consider the individual model
+<p>MLE is in fact equivalent to the extended least-square (ELS) method,
+an estimation that seeks to minimize
 $$
-y_{ij} = f(x_{ij}, \phi_i) + \epsilon_{ij},\quad j=1,\dots,N_i,
-$$
-and assume uncorrelated normal residual errors:
-$$
-\epsilon_{ij}\sim \mathcal{N}(0, \sigma_j^2)
-$$</p>
-<p>
-The individual OFV for ELS is then
-$$
-\mathcal{T}_i(\phi_i, \upsilon, \xi)=\sum_j\left(
-\frac{(y_{ij}-f(x_{ij},\phi_i))^2}{\sigma_j^2} + \log(\sigma^2_{j})
+\sum_{i,j}\left(
+\frac{(y_{ij}-f(x_{ij},\phi_i))^2}{\sigma^2} + \log(\sigma^2),
 \right)
 $$
-and the model OFV is
-$$
-\mathcal{T}(\theta, \Omega, \Sigma) = \sum_{i=1}^N \mathcal{T}_i(\phi_i, \upsilon, \xi).
-$$
-This is a weighted least square objective function with penalty:</p>
-<ul>
-<li>for each observation, the squared difference between observation \(y\) and model
-prediction \(f()\) is weighted by the inverse of the variance (&#34;precision&#34;);</li>
-<li>the Log term penalizes the weight so that the weight would not become
-arbitrarily small.</li>
-</ul>
-<p>One can see that the above ELS formulation is exactly
-\(-2\mathcal{L}\), with \(\sigma_{ij}\) the diagonal elements of \(\Sigma_i\).
-The likelihood function \(p(\phi|\theta,\Omega)\) in the previous
-section shows that the
-depedence on \( (\theta, \Omega) \) is through the \(\mu()\) model of
-\(\phi\), \(\theta\) and \(\Omega\).</p>
+a weighted least square objective function with penalty.
+For each observation, the squared difference between observation \(y\) and
+  prediction \(f()\) is weighted by the inverse of the variance (&#34;precision&#34;);
+the log term penalizes the weight so that it would not become
+  arbitrarily small. The above expression is exactly
+\(-2p(y_i|\phi_i, \sigma)\) from Eq.(1), with the additive constants removed.</p>
 <p>
-In fact, the original ELS uses a particular form of \(\sigma_j\):
+In fact, the original ELS uses a particular form of residual error
 $$
-\sigma_{j} = \upsilon f(x_{ij}, \phi_i)^{\xi},
+\upsilon f(x_{ij}, \phi_i)^{\xi},
 $$
 with \(\upsilon\) and \(\xi\) both as unknown parameters (that can be
 modeled as elements of THETA). We can see this is equivalent to the
@@ -1729,14 +1737,14 @@ Covariance (standard error) estimation
 <ul>
 <li>Matrix \(R\)
 $$
-R_{kl}=\frac{\partial \mathcal{T}^2}{\partial p_kp_l}, \quad k,l=1,\dots,n,
+R_{kl}=\frac{\partial \text{OFV}^2}{\partial p_kp_l}, \quad k,l=1,\dots,n,
 $$
 evaluated at \(\hat{p}\). \(R\) is an approximation of the observed
 Fisher Information matrix except a constant coefficient (recall that
-\(\mathcal{T}\) approximates \(-2\mathcal{L}\)).</li>
+\(\text{OFV}\) approximates \(-2\mathcal{L}\)).</li>
 <li>Matrix \(S=\sum_iS_i\), where
 $$
-S_i=\nabla_i \nabla_i^T,\quad \nabla_i=\frac{\partial \mathcal{T}_i}{\partial p},
+S_i=\nabla_i \nabla_i^T,\quad \nabla_i=\frac{\partial \text{OFV}_i}{\partial p},
 $$
 evaluated at \(\hat{p}\). That is, \(S_i\) is the outer product of the gradient of individual
 OFV with respect to \(p\). \(S\) is an approximation of the
@@ -1780,7 +1788,7 @@ covariance matrix, and \(\text{cov}^{-1/2}\) the inverse of the matrix
 square root. Note here we only have individual subscript,
 therefore the WRES and \(y\) in the definition are in general vectors
 (for multiple observation of subject <em>i</em>). Note that the structure of
-\(\text{cov}\) depends on the approximation \(\mathcal{T}\).</p>
+\(\text{cov}\) depends on \(\text{OFV}\).</p>
 <p>
 One can request additional quantities with <code>$TABLE</code>.</p>
 <ul>
@@ -1797,7 +1805,7 @@ not differ from NWRES if INTERACTION was not selected in the
 previous <code>$EST</code> command.</li>
 <li>CPRED, CRES, CWRES  [2]. These are conditional, no ETA-EPSILON
 interaction, PRED, RES, and WRES values. Let \(\hat{\eta}\) be
-the conditional mode ETAs (from FOCE or ITS) <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup>, or
+the conditional mode ETAs (from FOCE or ITS) <sup class="footnote-reference"><a id="footnote-reference-2" href="#footnote-2">2</a></sup>, or
 the conditional mean ETAs (from Monte Carlo EM methods).
 If \(\hat{\eta}\) is available from a previous <code>$EST</code> estimation, then
 for subject \(i\), the conditional prediction (CPRED), the conditional residual
@@ -1889,6 +1897,24 @@ Computer Methods and Programs in Biomedicine, 24, pp. 2187–2197.</p>
 <div class="footnote-definition">
 <sup id="footnote-1"><a href="#footnote-reference-1">1</a></sup>
 <div class="footnote-body">
+<p>OFV in NONMEM in fact is not the same as \(-2\mathcal{L}\): OFV
+approximates \(-2\mathcal{L}\) so that
+it is easier to evaluate while</p>
+<p>$$
+\text{arg}\,\text{min}_{\theta, \Omega, \Sigma}\,\text{OFV}\approx\text{arg}\,\text{min}_{\theta, \Omega, \Sigma}\,(-2\mathcal{L}).
+$$
+The approximation is unbiased in predicted individual mean responses
+that are based on \(\hat{\eta}=0\) and
+\(\epsilon=0\). That is, the prediction is for the &#34;typical&#34;
+reponses of individuals with same fixed effects. In addition, one can
+also use the estimates \(\hat{\theta}\), \(\hat{\Omega}\), and \(\hat{\Sigma}\) to
+calculate the covariance matrix (hence the standard error) of
+individual predictions.</p>
+</div>
+</div>
+<div class="footnote-definition">
+<sup id="footnote-2"><a href="#footnote-reference-2">2</a></sup>
+<div class="footnote-body">
 <p>The conditional mode ETAs are also known as conditional
 parametric ETAs (CPE), empirical bayes estimates (EBE), posthoc
 estimates of ETAs, or mode a posteriori (MAP) estimates.</p>
@@ -1905,7 +1931,7 @@ estimates of ETAs, or mode a posteriori (MAP) estimates.</p>
   <div class="flex flex-wrap justify-between">
 
 <div>
-<a class="flex align-center" href="https://github.com/nmusers/docs/commit/b93da036c02228160022b7c8808042d89babcddb" title='Last modified by Yi Zhang | 2026 Sep 13' target="_blank" rel="noopener">
+<a class="flex align-center" href="https://github.com/nmusers/docs/commit/20bc6593c985ec6c7c4522ec17384be912a9ca90" title='Last modified by Yi Zhang | 2026 Sep 13' target="_blank" rel="noopener">
     <svg class="book-icon" aria-hidden="true"><use href="/docs/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#calendar"></use></svg>
     <span>2026 Sep 13</span>
   </a>

@@ -11,16 +11,16 @@ weight: 2
 * Pharmacokinetics and ordinary differential equations
 Since pharmacokinetics (PK) always involves time \(t\), we make it explicit
 in the population data formulation from the last chapter. To simplify
-presentation we only consider homoscedastic residual error and omit the subscripts:
+presentation we only consider homoscedastic residual error and omit
+the subscripts, even though in general \(x\), \(y\), \(\phi\), and \(\epsilon\) are vectors:
 $$
 y = f(x, \phi, t) + \epsilon.
 $$
-In general the \(x\), \(y\), \(\phi\), and \(\epsilon\) are vectors.
 
-For example, let us consider \(x=D\),
-\(D\) being the single bolus dose amount, and \(\theta=(V, k)\) with \(V\)
-for the volumne of distribution and \(k\) the elminination
-coefficient, in one-compartment models.
+For example, let us consider the one-compartment model, with \(x=D\)
+the single bolus dose amount, and \(\theta=(V, k)\) the
+the volumne of distribution \(V\) and the eliminination
+coefficient \(k\).
 For the plasma concentration observation \(y\), we have
 $$
 y=\frac{D}{V}e^{-kt} +\epsilon,
@@ -61,8 +61,8 @@ predictions.
 ** Ordinary differential equations
 #+index: Differential equations!ODE
 Ordinary differential equations (ODEs) are often used in mechanistic
-PK models. In fact, the one-compartment model from earlier is based on
-an ODE model: our \(f(D, (V,k), t)\) is the solution of
+PK models. In fact, the one-compartment model above is
+an ODE model, as \(f(D, (V,k), t)\) is the solution of
 $$
 \frac{df}{dt} = -kf(t), \quad f(t=0) = \frac{D}{V}.
 $$
@@ -77,14 +77,13 @@ between \(c(t)\) and \(A(t)\) is an
 example of /scaling/, with \(V\) being the scaling parameter here. Scaling is
 often used when the observation is concentration while the PK model
 is based on drug (or other substance) amount.
-Again, NONMEM has a
-reserved variable A corresponding to ODE states \(A\) in the model,
-S for scale parameters,
-and a control record $DES (Differential Equation Systems) to
+NONMEM provides reserved variable ~A~ for ODE states \(A\),
+, ~S~ for scaling parameters,
+and control record $DES (Differential Equation Systems) to
 specifiy the ODEs.
 
-Let us consider the two-compartment model with first-order
-absorption as another example. The ODE systsem is
+For another example, let us consider the two-compartment model with first-order
+absorption:
 
 $$
 \frac{dA_0}{dt} = -k_aA_0(t),\\
@@ -92,13 +91,12 @@ $$
 \frac{dA_2}{dt} = k_{12}A_1(t)-k_{21}A_2(t).
 $$
 Here \(A_0\),  \(A_1\), \(A_2\) are the drug amount in depot (gut),
-central, and peripheral compartments, respectively, and the system has four
-coefficients: \(k_a\), \(k_{12}\), \(k_{21}\), \(k_e\), to quantify
+central, and peripheral compartments, respectively. The system has four
+coefficients: \(k_a\), \(k_{12}\), \(k_{21}\), \(k_e\), for
 the absorption, the transfer between the central and peripheral compartments,
-as well as the elimination.
+and the elimination coefficient.
 
-In general, the system can be formulated as
-
+In general, an ODE system has form
 \begin{equation}
 \frac{dA(t)}{dt}=g(A(t), x, p, t).
 \end{equation}
@@ -106,18 +104,18 @@ Here both left-hand-side (LHS) and right-hand-size (RHS) are vectors
 of dimention \(n\): \(A=[A_1, \dots, A_n]^T\), \(g=[g_1, \dots, g_n]^T\).
 
 As the dimention of \(A()\) and the complexity of RHS increases to
-account for more complicated models it quickly becomes intractable to
-encode it in PRED, most ODEs do not have even close form to begin with.
-NONMEM tackles this problem by allowing user to specify the RHS \(g()\)
-directly, so that it can solve the ODEs /numerically/. In fact, NONMEM
-provides a library of commonly-used PK models that we need only to
+account for more complicated models, it quickly becomes intractable to
+encode it in ~PRED~. In addition, most ODEs do not have even close form to begin with.
+NONMEM addresses this problem by allowing user to specify the RHS \(g()\)
+directly, so that it can solve the ODEs /numerically/. Moreover, NONMEM
+contains a library of commonly-used PK models so that user only needs to
 specify the parameters of \(g()\). Since these models describe how
-\(A(t)\) /advances/ in time, NONMEM calls them ADVAN routines. We
-select ADVAN in the $SUBROUTINE control record.
+\(A(t)\) /advances/ in time, they are called ADVAN routines.
+We make selection of ADVAN routines in the ~$SUBROUTINE~ control record.
 
 ** General linear ODE model
 #+index: Differential equations!linear ODE
-A special case of the ODE models is when \(g()\) is linear function of A
+A special case of the ODE models is when \(g()\) is linear function of \(A\).
 \begin{equation}
 \frac{dA(t)}{dt}=K^TA(t).
 \end{equation}
@@ -146,7 +144,7 @@ k_e=\frac{\text{CL}}{V_1},\quad k_{12}=\frac{\text{Q}}{V_1},\quad k_{21}=\frac{\
 $$
 NONMEM provides TRANS (for "transformation") routines for this
 /reparameterization/ of the built-in PK models. We make selection of
-TRANS routine along with ADVAN routine, in the $SUBROUTINE control record.
+TRANS routine along with ADVAN routine, in the ~$SUBROUTINE~ control record.
 
 ** Dose
 :PROPERTIES:
@@ -155,12 +153,11 @@ TRANS routine along with ADVAN routine, in the $SUBROUTINE control record.
 
 #+index: dose
 #+index: Differential equations!dose
-It is helpful to see doses in PK studies from the pespective of ODEs,
-as dosing can be represented as either setting the initial condition of
-the ODEs, or amending the RHS function \(g()\). Specifically, consider
+It is helpful to view doses in ODE formulations. From this pespective,
+the dosing can be represented as either an initial condition
+or part of the RHS function \(g()\). For example,
 a bolus dose \(D\) administored to the depot/gut compartment \(A_0\)
-at \(t=t_0\).
-This is equivalent to setting the initial condition
+at \(t=t_0\) is equivalent to initial condition
 $$
 A_0(t_0) = D.
 $$
@@ -169,19 +166,18 @@ $$
 A_1(t_0) = D.
 $$
 
-As to an infusion with rate \(r\) given
-between time \(t_1\) and \(t_2\), it is equivalent to adding \(r\) to
-the RHS \(g()\). Then the two-compartment model
-with an infusion to the central compartment becomes (the other
-compartments remain the same)
+On the other hand, an infusion with rate \(r\) given
+between time \(t_1\) and \(t_2\) is equivalent to adding \(r\) to
+\(g()\) within \((t_1, t_2)\). For example, in the above
+two-compartment model, the central compartment drug amount follows
 $$
-\frac{dA_1}{dt} = k_aA_0(t) - (k_{12}+k_e)A_1(t) + k_{21}A_2(t) + r,\quad t \text{ in } (t_1, t_2).
+\frac{dA_1}{dt} = k_aA_0(t) - (k_{12}+k_e)A_1(t) + k_{21}A_2(t).
 $$
-during the infusion, and
+But with an infusion it becomes:
 $$
-\frac{dA_1}{dt} = k_aA_0(t) - (k_{12}+k_e)A_1(t) + k_{21}A_2(t),\quad t > t_2.
+\frac{dA_1}{dt} = k_aA_0(t) - (k_{12}+k_e)A_1(t) + k_{21}A_2(t) + r
 $$
-after the infusion.
+during the infusion interval.
 
 [fn:1] A function signature specifies the
 function's input (arguments) and output (return). NONMEM's

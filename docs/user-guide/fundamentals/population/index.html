@@ -12,8 +12,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content=" Population models In this chapter we discuss parametric population models: repeated observations are from a set of individuals sampled from a population.
-Problem formulation Individuals in a sample of size \(N\) are different due to the fact that individual parameters \(\phi_i\) (clearance, volume of distribution, etc), \(i=1,\dots,N\), are based on fixed and random effects. For a general formulation for mixed-effects model we consider a function \(f()\) of known quantities \(x_{ij}\) (doses, covariates, time, etc) and unknown parameters \(\phi_i\) to describe observations \(y_{ij}\) (plasma concentration, drug effect, etc). \(f()\) is sometimes referred to as structure model. Since in reality \(f(x_{ij}, \phi_i)\) cannot account for all the variability of \(y_{ij}\), we additively complement it with a residual error term. In summary
+<meta name="description" content=" Population models Problem formulation In NONMEM, we assume sampled individuals are different due to fixed and random effects. The modeling framework based on this assumption is called mixed-effects modeling. Specifically, for a sample of \(N\) individuals we consider a function \(f()\) of known quantities \(x_{ij}\) (doses, covariates, time, etc) and unknown individual parameters \(\phi_i\) (clearance, volume of distribution, etc). Subscript \(ij\), with \(i=1\dots,N\) and \(j=1\dots,N_i\) denotes observation \(j\) for individual \(i\). \(i=1,\dots,N\). \(f(x_{ij}, \phi_i)\), the so called structure model, is used to predict observation \(y_{ij}\) (plasma concentration, drug effect, etc). Since in reality this prediction cannot account for all the variability of \(y_{ij}\), it needs to be complemented with a residual error model (see plot below), such that
 ">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
@@ -21,8 +20,7 @@ Problem formulation Individuals in a sample of size \(N\) are different due to t
 <meta name="format-detection" content="telephone=no"><meta property="og:url" content="https://nmusers.github.io/docs/user-guide/fundamentals/population/">
 	<meta property="og:site_name" content="NONMEM Documentation">
 	<meta property="og:title" content="Population models">
-	<meta property="og:description" content="Population models In this chapter we discuss parametric population models: repeated observations are from a set of individuals sampled from a population.
-Problem formulation Individuals in a sample of size \(N\) are different due to the fact that individual parameters \(\phi_i\) (clearance, volume of distribution, etc), \(i=1,\dots,N\), are based on fixed and random effects. For a general formulation for mixed-effects model we consider a function \(f()\) of known quantities \(x_{ij}\) (doses, covariates, time, etc) and unknown parameters \(\phi_i\) to describe observations \(y_{ij}\) (plasma concentration, drug effect, etc). \(f()\) is sometimes referred to as structure model. Since in reality \(f(x_{ij}, \phi_i)\) cannot account for all the variability of \(y_{ij}\), we additively complement it with a residual error term. In summary">
+	<meta property="og:description" content="Population models Problem formulation In NONMEM, we assume sampled individuals are different due to fixed and random effects. The modeling framework based on this assumption is called mixed-effects modeling. Specifically, for a sample of \(N\) individuals we consider a function \(f()\) of known quantities \(x_{ij}\) (doses, covariates, time, etc) and unknown individual parameters \(\phi_i\) (clearance, volume of distribution, etc). Subscript \(ij\), with \(i=1\dots,N\) and \(j=1\dots,N_i\) denotes observation \(j\) for individual \(i\). \(i=1,\dots,N\). \(f(x_{ij}, \phi_i)\), the so called structure model, is used to predict observation \(y_{ij}\) (plasma concentration, drug effect, etc). Since in reality this prediction cannot account for all the variability of \(y_{ij}\), it needs to be complemented with a residual error model (see plot below), such that">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="user-guide">
@@ -30,10 +28,9 @@ Problem formulation Individuals in a sample of size \(N\) are different due to t
 
 
 	<meta itemprop="name" content="Population models">
-	<meta itemprop="description" content="Population models In this chapter we discuss parametric population models: repeated observations are from a set of individuals sampled from a population.
-Problem formulation Individuals in a sample of size \(N\) are different due to the fact that individual parameters \(\phi_i\) (clearance, volume of distribution, etc), \(i=1,\dots,N\), are based on fixed and random effects. For a general formulation for mixed-effects model we consider a function \(f()\) of known quantities \(x_{ij}\) (doses, covariates, time, etc) and unknown parameters \(\phi_i\) to describe observations \(y_{ij}\) (plasma concentration, drug effect, etc). \(f()\) is sometimes referred to as structure model. Since in reality \(f(x_{ij}, \phi_i)\) cannot account for all the variability of \(y_{ij}\), we additively complement it with a residual error term. In summary">
+	<meta itemprop="description" content="Population models Problem formulation In NONMEM, we assume sampled individuals are different due to fixed and random effects. The modeling framework based on this assumption is called mixed-effects modeling. Specifically, for a sample of \(N\) individuals we consider a function \(f()\) of known quantities \(x_{ij}\) (doses, covariates, time, etc) and unknown individual parameters \(\phi_i\) (clearance, volume of distribution, etc). Subscript \(ij\), with \(i=1\dots,N\) and \(j=1\dots,N_i\) denotes observation \(j\) for individual \(i\). \(i=1,\dots,N\). \(f(x_{ij}, \phi_i)\), the so called structure model, is used to predict observation \(y_{ij}\) (plasma concentration, drug effect, etc). Since in reality this prediction cannot account for all the variability of \(y_{ij}\), it needs to be complemented with a residual error model (see plot below), such that">
 	<meta itemprop="dateModified" content="2026-06-29T12:45:33-07:00">
-	<meta itemprop="wordCount" content="2102">
+	<meta itemprop="wordCount" content="2149">
 
 <title>Population models • NONMEM Documentation</title>
 <link rel="icon" href="/docs/favicon.svg" type="image/svg+xml">
@@ -45,7 +42,7 @@ Problem formulation Individuals in a sample of size \(N\) are different due to t
 <link rel="stylesheet" href="/docs/book.min.cd4e647da92db99c6ebffa4a73b162522c3b9dfbc30d6570d9df272667f71df3.css" integrity="sha256-zU5kfaktuZxuv/pKc7FiUiw7nfvDDWVw2d8nJmf3HfM=" crossorigin="anonymous">
 
 
-<script type="module" src="/docs/en.search.min.573144e0c094fba536e9f74c89a6cd77ef0daa469525669b9eaaefc2fca95c76.js" integrity="sha256-VzFE4MCU&#43;6U26fdMiabNd&#43;8NqkaVJWabnqrvwvypXHY=" crossorigin="anonymous"></script>
+<script type="module" src="/docs/en.search.min.3b0b78dace9ce623b9231534a16cb804971f2acc33a12eb1bf121c644ab3f9a7.js" integrity="sha256-Owt42s6c5iO5IxU0oWy4BJcfKswzoS6xvxIcZEqz&#43;ac=" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&family=Lora:wght@500..700&display=swap">
@@ -1587,83 +1584,85 @@ Problem formulation Individuals in a sample of size \(N\) are different due to t
 Population models
 </h2>
 <div id="outline-text-headline-1" class="outline-text-2">
-<p>In this chapter we discuss <em>parametric</em> population models:
-repeated observations are from a set of individuals sampled from a
-population.</p>
 <div id="outline-container-mixed_form" class="outline-3">
 <h3 id="mixed_form">
 Problem formulation
 </h3>
 <div id="outline-text-mixed_form" class="outline-text-3">
-<p>Individuals in a sample of size \(N\) are different due to
-the fact that individual parameters \(\phi_i\) (clearance, volume of
-distribution, etc), \(i=1,\dots,N\), are based on <em>fixed</em> and <em>random</em>
-effects. For a general formulation for <em>mixed-effects</em> model we consider a function \(f()\) of known quantities
-\(x_{ij}\) (doses, covariates, time, etc) and unknown parameters \(\phi_i\) to describe
-observations \(y_{ij}\) (plasma concentration, drug effect, etc).
-\(f()\) is sometimes referred to as
-<em>structure model</em>. Since in reality \(f(x_{ij}, \phi_i)\) cannot
-account for all the variability of \(y_{ij}\), we additively
-complement it with a <em>residual error</em> term. In summary</p>
+<p>In NONMEM, we assume sampled individuals are
+different due to <em>fixed</em> and <em>random</em>
+effects. The modeling framework based on this assumption is called <em>mixed-effects</em> modeling.
+Specifically, for a sample of \(N\) individuals we consider a function \(f()\) of known quantities
+\(x_{ij}\) (doses, covariates, time, etc) and unknown individual parameters \(\phi_i\) (clearance, volume of
+distribution, etc). Subscript \(ij\), with \(i=1\dots,N\) and \(j=1\dots,N_i\) denotes observation \(j\) for
+  individual \(i\). \(i=1,\dots,N\). \(f(x_{ij}, \phi_i)\), the so called
+<em>structure model</em>, is used to predict
+observation \(y_{ij}\) (plasma concentration, drug effect, etc). Since
+in reality this prediction cannot
+account for all the variability of \(y_{ij}\), it needs to be
+complemented with a <em>residual error</em> model (see plot below), such that</p>
 \begin{equation}
-y_{ij} = f(x_{ij}, \phi_i) + h(x_{ij}, \phi_i)\epsilon_{ij}.
+y_{ij} = f(x_{ij}, \phi_i) + h(x_{ij}, \phi_i)^T\epsilon_{ij}.
 \end{equation}
 <figure>
 <p><img src="/docs/img/guide_v_fig3.1.ubuntu.epsi.png">
 </p>
 <figcaption>
-Longitudinal concentration (\(y_{ij}=C\)) data points and error term in an exponential model.
+Longitudinal concentration (\(y_{ij}=C\)) data points, \(f\) prediction (solid line), and the residual error in an exponential model.
 </figcaption>
 </figure>
+<p>
+We note the the following.</p>
 <ul>
-<li>Subscript \(ij\), \(j=1\dots,N_i\) denotes observation \(j\) for
-individual \(i\). Then total number of observations in a data set is
+<li>The total number of observations in a data set is
 \(N_{\text{obs}}=\sum_iN_i\). In general individuals do not have the
 same number of observations: \(N_i\ne N_k\) when \(i\ne k\).</li>
 <li>The term &#34;nonlinear&#34; in &#34;nonlinear mixed-effects model&#34; is related
 to \(f()\) being nonlinear with respect to its arguments.</li>
-<li>For the residual error, We assume that \(\epsilon_{ij}\) follows a multivariate normal
-distribution <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup>,</li>
-</ul>
+<li>
+<p>For the residual error, We assume that \(\epsilon_{ij}\) follows a multivariate normal
+distribution <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup>,</p>
 <p>$$
-  \epsilon_{ij} \sim \text{MultiNormal}(0, \Sigma).
-  $$
-  The covariance matrix \(\Sigma\) is represented in NONMEM by reserved variable <code class="verbatim">SIGMA</code>. This implies \(\epsilon_{ij}\) can be a vector (see
-  below). We also assume \(\epsilon_{ij}\) are independent from \(\epsilon_{kl}\) when \((i,j)\ne (k, l)\).
-  We use (matrix) function \(h()\) to adjust \(\epsilon\) so that the
-  residual error in general has variance \(h\Sigma h^T\). Consider the
-  following examples.</p>
+\epsilon_{ij} \sim \text{MultiNormal}(0, \Sigma).
+$$
+The covariance matrix \(\Sigma\) is represented in NONMEM by
+reserved variable <code class="verbatim">SIGMA</code>. Thus \(\epsilon_{ij}\) is in general a vector (see
+below). We also assume \(\epsilon_{ij}\) and \(\epsilon_{kl}\) are independent when \((i,j)\ne (k, l)\).
+The (matrix) function \(h()\) adjusts \(\epsilon\) so that the
+residual error has covariance \(h^T\Sigma h\). Consider the
+following examples.</p>
 <ul>
 <li>
-<p>\(\epsilon\) is a scalar and \(h()\equiv 1\) a
-constant. It represents
+<p>\(\epsilon_{ij}\) is a scalar and \(h()\equiv 1\). This represents
 homoscedastic residual error: all the observations
-\(y_{ij}\) share a same normally distributed residual error. This is sometimes referred to as additive residual error model.</p>
+\(y_{ij}\) share a same normally distributed residual error. This
+is sometimes referred to as additive residual error model. See
+plot below.</p>
 <figure>
 <p><img src="/docs/img/guide_v_fig3.2.ubuntu.epsi.png">
 </p>
 <figcaption>
-Additive residual error model.
+Additive residual error model. The middle line is \(f()\) prediction; the outer lines give the approximated &#34;envelope&#34; for additive errors. The vertical distance from the prediction line to either outer line does not change with time \(t\).
 </figcaption>
 </figure>
 </li>
 <li>
-<p>\(\epsilon\) is a scalar and
-\(h(x_{ij},\phi_i)=f(x_{ij},\phi_i)^{\xi}\). It represents the power
+<p>\(\epsilon_{ij}\) is a scalar and
+\(h(x_{ij},\phi_i)=f(x_{ij},\phi_i)^{\xi}\). This represents the power
 error model. When \(\xi=1\) it becomes the proportional error
-model in which the residual error variance is
-proportional to the squared prediction;</p>
+model: the standard deviation of the residual error is
+proportional to the prediction. See plot below.</p>
 <figure>
 <p><img src="/docs/img/guide_v_fig3.3.ubuntu.epsi.png">
 </p>
 <figcaption>
-Proportional residual error model.
+Proportional residual error model. The middle line is \(f()\) prediction; the outer lines give the approximated &#34;envelope&#34; for proportional errors. The vertical distance from the prediction line to the outer lines decreases with \(f()\).
 </figcaption>
 </figure>
 </li>
-<li>\(\epsilon\) is a 2-vector and \(h(x_{ij},
-\phi_i)=[f(x_{ij}, \phi_i), 1]^T\). It combines the additive
-and proportional model, equivalent to
+<li>\(\epsilon_{ij}=[\epsilon_{ij}^{(1)}, \epsilon_{ij}^{(2)}]^T\) is a 2-vector and \(h(x_{ij},
+\phi_i)=[f(x_{ij}, \phi_i), 1]^T\). This residual model combines the additive
+and proportional models, such that
 $$
 y_{ij} = f(x_{ij}, \phi_i) + f(x_{ij}, \phi_i)\epsilon_{ij}^{(1)} + \epsilon_{ij}^{(2)},
 $$
@@ -1673,42 +1672,39 @@ $$
 $$
 \epsilon_{ij}^{(2)} \sim \mathcal{N}(0, \upsilon_{22}).
 $$
-The variances \(\upsilon_{11}\) and \(\upsilon_{22}\) are the
+\(\upsilon_{11}\) and \(\upsilon_{22}\) are the
 diagonal elements of \(\Sigma\).</li>
-<li>\(\epsilon\),  \(y_{ij}\) and \(f()\) are 2-vectors, and \(h()\) a \(2\times 2\) matrix. It
-represents a multivariate model. This could be the case when
-observations are the plasma concentrations in both central and
-peripheral compartments, or from two tissues/organs in a physiologically based PK (PBPK) model.</li>
+<li>\(\epsilon_{ij}\),  \(y_{ij}\), and \(f()\) are all 2-vectors;
+\(h()\) a \(2\times 2\) matrix. This
+represents a multivariate model. Such a model can be used when
+the observations are the plasma concentrations in both central and
+peripheral compartments, or from two tissues/organs in a
+physiologically based PK (PBPK) model.</li>
 </ul>
-<p>NONMEM uses control record <a href="/docs/user-guide/nmtran/control/#error">$ERROR</a> to specify the residual error \(h(x_{ij}, \phi_i)\epsilon_{ij}\).</p>
-<ul>
-<li>
-<p>Sometimes we use the vectorized representation for
-subject <em>i</em></p>
-\begin{equation}
-y_i=f(x_i, \phi_i) + h(x_i, \phi_i)\epsilon_i.
-\end{equation}
-<p>For example, for the above combine error model, \(y_i\) and \(f()\)
-would be a \(N_i\)-vector, \(h()\) a
-\(N_i\times 2N_i\) matrix, and \(\epsilon_i\) a \(2N_i\)-vector.</p>
 </li>
+<li>NONMEM provides control record <a href="/docs/user-guide/nmtran/control/#error">$ERROR</a> to specify residual error model.</li>
 </ul>
-<p>Next we describe the models for \(\phi_i\). We <em>assume</em> \(\phi_i\) has a
-&#34;typical&#34; value \(\bar{\phi}_i=\mu(z_i, \theta)\). By &#34;typical&#34; we mean
-that the value is the same for individuals with same covariates
-\(z_{i}\), e.g. weight and height. We then assume \(\phi_i\) deviates \(\bar{\phi}_i\) by a random perturbation \(\eta_i\):</p>
+<p>In addition to the residual error model, we need a separate model for
+\(\phi_i\): we <em>assume</em> \(\phi_i\) has two components:
+a &#34;typical&#34; value \(\bar{\phi}_i=\mu(z_i, \theta)\) and a random
+perturbation \(\eta_i\) as the deviation from  \(\bar{\phi}_i\).</p>
 \begin{equation}
 \phi_{i} = \mu(z_{i}, \theta) + \eta_{i}.
 \end{equation}
 <ul>
-<li>We refer \(z_i\) as the <em>fixed effects</em>, and \(\theta\) the <em>fixed effect
-parameters</em> <sup class="footnote-reference"><a id="footnote-reference-2" href="#footnote-2">2</a></sup>. NONMEM uses reserved variable <code class="verbatim">THETA</code> for
-\(\theta\) <sup class="footnote-reference"><a id="footnote-reference-3" href="#footnote-3">3</a></sup>. We refer \(\eta_i\) as the <em>random effects parameters</em>. NONMEM uses reserved
-variable <code class="verbatim">ETA</code> for \(\eta\). In general \(\theta\), \(\phi_i\), and
-\(\eta_i\) are vectors. NONMEM output use <code class="verbatim">PHI</code> for \(\phi_i\).</li>
+<li>We refer \(z_i\) as the <em>fixed effects</em>, \(\theta\) the <em>fixed effect
+parameters</em> <sup class="footnote-reference"><a id="footnote-reference-2" href="#footnote-2">2</a></sup> <sup class="footnote-reference"><a id="footnote-reference-3" href="#footnote-3">3</a></sup>, and \(\eta_i\) the <em>random effects
+parameters</em>. By calling \(\mu(z_i, \theta)\) &#34;typical&#34; we mean that
+it is same for individuals with same covariates \(z_{i}\), e.g.
+weight and height. Since it is unlikely that two individuals with
+same covariates have the same PK parameters (clearance, absorption
+coefficient, etc.), we devise random effects to account their difference.</li>
+<li>Respectively, NONMEM provides reserved
+variable <code class="verbatim">THETA</code> and <code class="verbatim">ETA</code> for \(\theta\) and \(\eta\). It also outputs <code class="verbatim">PHI</code> for
+\(\phi_i\). These variables are vectors in general.</li>
 </ul>
 <ul>
-<li>A nonlinear \(\mu()\) contributes further to the nonliearity of the problem.</li>
+<li>A nonlinear \(\mu()\) contributes further to the nonlinearity of the problem.</li>
 <li>NONMEM assumes all \(\eta_i\)&#39;s follow a multivariate normal
 distribution <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup>,
 $$
@@ -1719,17 +1715,17 @@ NONMEM uses reserved variable <code class="verbatim">OMEGA</code> for the covari
 <ul>
 <li>The \(\mu(\cdot, \theta) + \eta\) formulation helps NONMEM&#39;s algorithms improve
 efficiency. See <a href="/docs/user-guide/advanced/mu_model">MU referencing</a>.</li>
+<li>NONMEM refers the random effect with \(\phi\) (or equivalently
+\(\eta\)) as the <em>first-level</em>, and the randomness due to
+\(\epsilon\) the <em>second-level</em>. By definition the residual error&#39;s
+variance-covariance structure, \(h(x,\phi)\epsilon\), contains both
+levels of random effects, as \(\phi\) (or \(\eta\)) <em>interacts</em> with
+\(\epsilon\) in this term. This behavior is accounted for when the
+estimation option <code>INTERACTION</code> is used in NONMEM. By default this
+option is not activated, and the estimation is based on residual
+error \(h(x, \phi|_{\eta=0})\epsilon\). We recommend always use
+<code>INTERACTION</code>.</li>
 </ul>
-<p>NONMEM refers the random effect with \(\phi\) (or equivalently \(\eta\)) as the
-<em>first-level</em>, and the randomness due to \(\epsilon\) the
-<em>second-level</em>. By definition the residual error&#39;s variance-covariance
-structure, \(h(x,\phi)\epsilon\), contains both levels of
-random effects, as \(\phi\) (or \(\eta\)) <em>interacts</em>
-with \(\epsilon\) in the residual error term. This behavior is accounted for in NONMEM&#39;s estimation
-methods through option &#34;INTERACTION&#34;. By default the INTERACTION is
-not activated, and the estimation is based on
-residual error \(h(x, \phi|_{\eta=0})\epsilon\). We recommend
-always use INTERACTION.</p>
 </div>
 </div>
 <div id="outline-container-headline-3" class="outline-3">
@@ -1742,29 +1738,28 @@ discuss a few common
 ones in PK applications. For the notation, assume \(\phi\)
 has clearance CL as one of its elements,
 then we use \(\tilde{\text{CL}_i}\) for \(\mu(z_i, \text{CL})\), the &#34;typical
-value&#34; of CL, often encoded as <code class="verbatim">TVCL</code> <sup class="footnote-reference"><a id="footnote-reference-4" href="#footnote-4">4</a></sup>. NONMEM uses control
-record <code>$PK</code> to program \(\mu()\), i.e. the association of \(\theta\), \(\eta\), and
-\(z\).</p>
+value&#34; of CL, often encoded as <code class="verbatim">TVCL</code> <sup class="footnote-reference"><a id="footnote-reference-4" href="#footnote-4">4</a></sup> in NONMEM. The covariate
+models are usually specified using NONMEM control
+record <code>$PK</code>.</p>
+<p>
+To simplify notation we omit subscript \(i\) in the notations below.</p>
 <div id="outline-container-additive-model" class="outline-4">
 <h4 id="additive-model">
 Linear (additive) models
 </h4>
 <div id="outline-text-additive-model" class="outline-text-4">
-<p>\(\mu()\) can be a linear function of
-\(\theta\). This is the simplest form. For example, if CL is
-the sum of renal and non-renal components (CL<sub>ren</sub> and CL<sub>met</sub>, respectively),
+<p>The simplest form of \(\mu()\) is a linear function of
+\(\theta\). For example, if CL is
+the sum of renal and non-renal components, CL<sub>ren</sub> and CL<sub>met</sub>, respectively,
 and CL<sub>ren</sub> is proportional to renal function (RF), with covariates
 \(z\) consisting of age (AGE),
 serum creatinine (SECR), and weight (WT), we consider the
-following model (to simplify notation subscript \(i\) is omitted).</p>
+following model.</p>
 <p>$$
 \tilde{\text{CL}}_{\text{met}} = \theta_1 \text{WT},
 $$
 $$
-\text{RF}=\text{WT}\frac{1.66-0.011\text{AGE}}{\text{SECR}},
-$$
-$$
-\tilde{\text{CL}}_{\text{ren}} = \theta_4 \text{RF},
+\tilde{\text{CL}}_{\text{ren}} = \theta_4 \text{RF} = \theta_4 \text{WT}\frac{1.66-0.011\text{AGE}}{\text{SECR}},
 $$
 $$
 \tilde{\text{CL}} = \tilde{\text{CL}}_{\text{ren}} + \tilde{\text{CL}}_{\text{met}}.
@@ -1782,13 +1777,12 @@ Multiplicative model
 </h4>
 <div id="outline-text-headline-5" class="outline-text-4">
 <p>Multiplicative models are linear models on a logarithmic scale.
-For example, if patients covering a very wide range of weights
-are studied, metabolic clearance might vary with weight, but
-not linearly. Then instead of modeling them linearly, we assume</p>
+For example, when we study patients with a very wide range of weights
+, we might postulate that the metabolic clearance vary nonlinearly with weight:</p>
 <p>$$
 \log(\tilde{\text{CL}}_{\text{met}}) = \theta_1 + \theta_2\log(\text{WT}),
 $$
-equivalently <sup class="footnote-reference"><a id="footnote-reference-5" href="#footnote-5">5</a></sup>
+equivalently
 $$
 \tilde{\text{CL}}_{\text{met}} = \theta_1\text{WT}^{\theta_2}.
 $$
@@ -1969,9 +1963,9 @@ for \(\eta\) is not applicable is when \(\phi\) is associated with
 Hence we want to generalize the parameter model, so that <sup class="footnote-reference"><a id="footnote-reference-7" href="#footnote-7">7</a></sup></p>
 <p>
 $$
-\phi_i=\mu(z_i, \theta, \eta_i),
+\phi_i=\phi(z_i, \theta, \eta_i),
 $$
-and we allow the dimention of \(\phi_i\) and \(\eta_i\) to be different.</p>
+in which the dimention of \(\phi_i\) and \(\eta_i\) can be different.</p>
 </div>
 </div>
 </div>
@@ -1984,10 +1978,10 @@ Population mixed effects model
 <p>In summary, the population mixed effects model in NONMEM has the
 following general form.</p>
 \begin{equation}
-y_{ij} = f(x_{ij}, \phi_i) + h(x_{ij}, \phi_i)\epsilon_{ij},
+y_{ij} = f(x_{ij}, \phi_i) + h(x_{ij}, \phi_i)^T\epsilon_{ij},
 \end{equation}
 \begin{equation}
-\phi_i = \mu(z_{i}, \theta, \eta_i).
+\phi_i = \phi(z_{i}, \theta, \eta_i).
 \end{equation}
 <p>In NONMEM we use &#34;control records&#34; to specify the above model.
 The <code>$PRED</code> control record can be used for general modeling, but for PK problems more often
@@ -1996,7 +1990,7 @@ we use NONMEM&#39;s built-in models.</p>
 <li>Control record <code>$SUBROUTINES</code> specifies \(f()\). When \(f()\) is the
 solution of a general nonlinear differential equation system,
 control record <code>$DES</code>, <code>$AES</code>, and <code>$MODEL</code> are used to describe the RHS.</li>
-<li>Control record <code>$PK</code> specifies \(\mu()\).</li>
+<li>Control record <code>$PK</code> specifies \(\phi\) (or \(\mu()\)).</li>
 <li>Control record <code>$ERROR</code> specifies \(h()\epsilon\).</li>
 <li>Control record <code>$THETA</code>, <code>$OMEGA</code>, <code>$SIGMA</code> specify the initial estimate and
 constraints of \(\theta\), \(\Omega\), and \(\Sigma\), respectively.</li>
@@ -2103,7 +2097,7 @@ clear when we use the subscript differently.</p>
   <div class="flex flex-wrap justify-between">
 
 <div>
-<a class="flex align-center" href="https://github.com/nmusers/docs/commit/b93da036c02228160022b7c8808042d89babcddb" title='Last modified by Yi Zhang | 2026 Jun 29' target="_blank" rel="noopener">
+<a class="flex align-center" href="https://github.com/nmusers/docs/commit/20bc6593c985ec6c7c4522ec17384be912a9ca90" title='Last modified by Yi Zhang | 2026 Jun 29' target="_blank" rel="noopener">
     <svg class="book-icon" aria-hidden="true"><use href="/docs/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#calendar"></use></svg>
     <span>2026 Jun 29</span>
   </a>
