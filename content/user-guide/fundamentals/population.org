@@ -23,7 +23,7 @@ distribution, etc) to predict observation \(y_{ij}\) (plasma concentration, drug
   individual \(i\). We call the functional form of \(f(x_{ij}, \phi_i)\)
 /structural model/. Because \(f()\)
 cannot fully explain the variability in the observations, we introduce
-a /residual error/ term (see plot below), such that
+a /residual error/ term. In summary, we have
 #+index: Residual error
 #+index: Residual error!EPS
 \begin{equation}
@@ -43,18 +43,17 @@ We note the the following.
   nonlinearity may arise from the structural model and/or the individual
   parameter model (see below).
 
-- For the residual error, we assume that \(\epsilon_{ij}\) follows a multivariate normal
+- \(\epsilon_{ij}\) in the residual error term is a vector in general,
+  and assumed to follow a multivariate normal
   distribution [fn:3],
   #+index: Residual error!SIGMA
   $$
   \epsilon_{ij} \sim \text{MultiNormal}(0, \Sigma).
   $$
   The covariance matrix \(\Sigma\) is represented in NONMEM by
-  reserved variable =SIGMA=. Thus \(\epsilon_{ij}\) is in general a vector (see
-  below). We also assume \(\epsilon_{ij}\) and \(\epsilon_{kl}\) are independent when \((i,j)\ne (k, l)\).
-  The (matrix) function \(h()\) adjusts \(\epsilon\) so that the
-  residual error has covariance \(h^T\Sigma h\). Consider the
-  following examples.
+  reserved variable =SIGMA=. Thus, the residual error has covariance \(h^T\Sigma h\).
+  Consider the following examples of the (matrix) function \(h()\) and
+ \(\epsilon\).
   + \(\epsilon_{ij}\) is a scalar and \(h()\equiv 1\). This represents
     homoscedastic residual error: all the observations
     \(y_{ij}\) share the same normally distributed residual error. This
@@ -93,7 +92,9 @@ We note the the following.
     represents a multivariate model. Such a model can be used when
     the observations are the plasma concentrations in both central and
     peripheral compartments, or from two tissues/organs in a
-    physiologically based PK (PBPK) model.
+    physiologically based PK (PBPK) model. In this case, \(\Sigma\) is
+    a full matrix: the off-diagonal element represents the
+    covariance of \(\epsilon_{ij}^{(1)}\) and \(\epsilon_{ij}^{(2)}\).
 
 - NONMEM provides control record [[/docs/user-guide/nmtran/control/#error][$ERROR]] to specify residual error model.
 

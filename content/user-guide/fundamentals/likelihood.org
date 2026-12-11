@@ -23,87 +23,48 @@ for modeling. However, we did not say how to utilize the statistical
 aspect of the model. For example,
 to be able to estimate the unknown parameters, we will need assess
 if one set of parameters is more /plausible/ than another. This
-is where the concept of /likelihood/ comes into play.
+is where /likelihood/ comes into play.
 
-For simplicity, we assume homoscedastic residual errors (\(h(\cdot)\equiv
-1\)) so that \(\Sigma\) has only one element \(\sigma^2\), the
-variance of \(\epsilon_{ij}\) 's. Then we have
+We consider \(p(y_i, \phi_i | \theta, \Omega,
+\Sigma)\), the joint density of \((y_i, \phi_i)\) when conditioned on
+the population parameters. By definition the joint and conditional
+density, and let \(y_i\) be the vector of \(y_{ij}\)'s,  we have
 $$
-\epsilon_{ij}=y_{ij}-f(x_{ij},\phi_i,t_{ij}) \sim \mathcal{N}(0, \sigma^2).
+p(y_i, \phi_i | \theta, \Omega, \Sigma)=p(y_i|\phi_i,\Sigma)p(\phi_i|\theta,\Omega),
 $$
-Let \(p(y_{ij}|\phi_i, \sigma)\)
-be the probabilty of \(y_{ij}\) given
-\(\phi_i\) and
-\(\sigma\). Equivalently we have
-$$
-p(y_{ij}|\phi_i, \sigma) = \frac{1}{\sqrt{2\pi\sigma^2}}\exp\left[
--\frac{(y_{ij}-f(x_{ij},\phi_i,t_{ij}))^2}{2\sigma^2}
-\right].
-$$
-Recall in general there are multiple observations for subject \(i\),
-then we have in fact (\(y_i\) is the vector of \(y_{ij}\)'s )
+or equivalently
 \begin{equation}
-p(y_{i}|\phi_i, \sigma)=\prod_{j=1}^{N_i}p(y_{ij}|\phi_i, \sigma).
+p(y_i, \eta_i | \theta, \Omega, \Sigma)=p(y_i|\eta_i,\theta,\Sigma)p(\eta_i|\Omega).
 \end{equation}
-# L(\phi_i, \sigma; y_{i})=\prod_{j=1}^{N_i}p(y_{ij}|\phi_i, \sigma).
-
-
-The above equation accounts for (homoscedastic) intraindividual
-variability but not the interindividual variability. For that we
-expand \(\phi_i=\mu(z_i, \theta)+\eta_i\) and introduce \(\eta_i \sim
-\text{MultiNormal}(0, \Omega)\):
-\begin{equation}
-p(\phi_i|\theta, \Omega) = \frac{\exp\left[
--\frac{1}{2}(\phi_i-\mu(z_i,\theta))^T\Omega^{-1}(\phi_i-\mu(z_i, \theta))
-\right]}{\sqrt{(2\pi)^N|\Omega|}}=
-\frac{\exp\left[
--\frac{1}{2}\eta_i^T\Omega^{-1}\eta_i
-\right]}{\sqrt{(2\pi)^N|\Omega|}}=
-p(\eta_i|\Omega).
-\end{equation}
-
-
-Combining Eq.(1) and Eq.(2), we have
-$$
-p(y_i, \phi_i | \theta, \Omega, \sigma)=p(y_i|\phi_i,\sigma)p(\phi_i|\theta,\Omega).
-$$
-Since when conditioned on \((\theta, \Omega, \sigma)\), \(\phi_i\) is
-random only because it depends on \(\eta_i\), the above equation is
-equivalent to
-\begin{equation}
-p(y_i, \eta_i | \theta, \Omega, \sigma)=p(y_i|\phi_i,\sigma)p(\phi_i|\theta,\Omega)=p(y_i|\eta_i,\theta,\sigma)p(\eta_i|\Omega).
-\end{equation}
-
-This equation says that the joint probability of random effects and
+Eq.(1) says that the joint probability of random effects and
 observation can be decomposed into two components: the probability of
 the random effects, and the probability of data conditioned on the
 random effects. This poses a difficulty for estimation: \(\eta_i\) (or
-\(\phi_i\)) are not observable. Random variables like \(\eta_i\) are called
+\(\phi_i\)) are not observable. Such variables are called
 /nuance/ variables in statistics. A common technique to handle nuance
 variables is to /marginalize/ them: removing them from the equation by
 taking integrals. This gives the
-probability of \(y_i\):
+conditional probability density of \(y_i\):
 \begin{equation}
-p(y_i|\theta, \Omega, \sigma)=\int{p(y_i|\eta_i, \theta,\sigma)p(\eta_i|\Omega)}\,d\eta_i.
+p(y_i|\theta, \Omega, \Sigma)=\int{p(y_i|\eta_i, \theta,\Sigma)p(\eta_i|\Omega)}\,d\eta_i.
 \end{equation}
-Given \((\theta, \Omega, \sigma)\), the above equation describes the
-probability of observation \(y_i\). On the other hand, if we fix
-\(y_i\), it describes the plausibility of \((\theta, \Omega, \sigma)\)
-when these parameters vary. In other words, the equation defines
-a function of \((\theta, \Omega, \sigma)\). We call this function the
+Given \((\theta, \Omega, \Sigma)\), Eq.(2) describes the
+probability of observation \(y_i\). On the other hand, with
+\(y_i\) fixed while letting \((\theta, \Omega, \Sigma)\) vary, it defines a
+function of these parameters. We call this function the
 individual /likelihood/ of population parameters:
 \begin{equation}
-L_i(\theta, \Omega,\sigma; y_i)\equiv p(y_i|\theta, \Omega, \sigma).
+L_i(\theta, \Omega,\Sigma; y_i)\coloneqq p(y_i|\theta, \Omega, \Sigma).
 \end{equation}
-The /total likelihood/ combines the variability contribution from the sample:
+We also define the /total likelihood/ by combining the variability contribution from the sample:
 \begin{equation}
-L(\theta, \Omega,\sigma)=\prod_{i=1}^{N}L_i(\theta, \Omega,\sigma; y_i)
+L(\theta, \Omega,\Sigma)\coloneqq\prod_{i=1}^{N}L_i(\theta, \Omega,\Sigma; y_i)
 \end{equation}
 #+index: Likelihood
-
-Since the likelihood function describes the plausibility of population
-parameters, we can estimate the parameters by seeking the values that
-maximize the likelihood. This estimation is called
+Likelihood describes the plausibility of population
+parameters that give rise of data.
+Therefore, given observations, for parameter estimation we can seek those that
+maximize the likelihood. This is called
 Maximum Likelihood Estimation (MLE).
 It is implemented in NONMEM by equivalently minimizing
 \(-2\mathcal{L}\), where \(\mathcal{L}\) is the log-likelihood
@@ -111,42 +72,47 @@ function :
 $$
 \mathcal{L}=\sum_i\mathcal{L}_i=\sum_i\log(L_i).
 $$
-NONMEM refers \(-2\mathcal{L}\) as Objective Function Value (OFV) [fn:2].
+NONMEM refers to \(-2\mathcal{L}\) as objective function value
+(OFV) [fn:2] [fn:3] [fn:4].
 
 
-In a typical PopPK analysis the likelihood is specified implicitly using
-\(\Omega\), \(\Sigma\), and various structure/variability models,
-corresponding to the default behavior and option ~$ESTIMATION ... PREDICTION~.
-Alternatively NONMEM supports explicit specification of likelihood
-values, such as in modeling discrete observations, using the ~$ESTIMATION
-... LIKELIHOOD | -2LOGLIKELIHOOD~ option.
-
-See [[file:/docs/user-guide/advanced/bayesian/#ebe][Bayesian methods]] on how the individual parameter \(\eta\) is
-calculated in MLE, using empirical bayes estimation (EBE) (aka posthoc
-estimation).
 
 ** Least-squares method
-MLE contains the extended least-squares (ELS) method,
-an estimation that seeks to minimize
+It helps to view the MLE from the perspective of the extended
+least-squares (ELS) method, the estimation that was originally implemented
+in NONMEM @@html:[4]@@. For simplicity, we assume
+\(f()\) is linear with respect to \(\theta\) and \(\eta\):
 $$
-\sum_{i,j}\left(
-\frac{(y_{ij}-f(x_{ij},\phi_i))^2}{\sigma^2} + \log(\sigma^2).
-\right)
+y_{ij} = z_i^T\theta + g_i^T\eta_i + h_{ij}^T\epsilon_{ij}
 $$
-This is a weighted least-squares objective function with penalty.
-For each observation, the squared difference between observation \(y\) and
-  prediction \(f()\) is weighted by the inverse of the variance ("precision");
+Here \(z_i\), \(g_i\), and \(h_{ij}\) are non-parameter vectors.
+
+In this case, being linearly composed of
+independent normal vector \(\eta_i\) and \(\epsilon_{ij}\), \(y_{ij}\) is conditionally
+normally distributed:
+$$
+y_{ij}|\theta,\Omega,\Sigma \sim \mathcal{N}(z_i^T\theta, g_i^T\Omega
+g_i + h_{ij}^T\Sigma h_{ij}) = \mathcal{N}(z_i^T\theta, \Gamma_{ij}),
+$$
+with
+$$
+\Gamma_{ij} \coloneqq g_i^T\Omega g_i + h_{ij}^T\Sigma h_{ij}.
+$$
+Then for MLE we have
+$$
+\text{OFV} = -2\mathcal{L} = -2\sum_i\mathcal{L}_i = \sum_{i,j}
+\left[
+\frac{(y_{ij}-z_i^T\theta)^2}{\Gamma_{ij}} + \log |\Gamma_{ij}|
+\right].
+$$
+In the last equation we have omitted the constant.
+
+The above OFV is exactly the objective function of ELS,
+ a weighted least-squares objective function with penalty.
+For each observation, the squared difference between observation and
+  prediction is weighted by the inverse of the variance ("precision");
 the logarithmic term penalizes the weight so that it would not become
-  arbitrarily small. The above expression is exactly
-\(-2p(y_i|\phi_i, \sigma)\) from Eq.(1), with the additive constants
-removed. Note that the above objective function does not incorporate the
-interindividual variability. In fact, the original ELS uses a particular form of residual error
-$$
-\upsilon f(x_{ij}, \phi_i)^{\xi},
-$$
-with \(\upsilon\) and \(\xi\) both as unknown parameters (that can be
-modeled as elements of THETA). We can see this is equivalent to the
-power error model.
+  arbitrarily small.
 
 ** Covariance (standard error) estimation
 Let vector \(p=(p_1,p_2,\dots, p_n)\) be the collection of all the
@@ -301,6 +267,7 @@ One can request additional quantities with ~$TABLE~.
 # use the following to error latex export as a reminder
 #+BEGIN_HTML
 #+END_HTML
+
 [1] E. Comets, K. Brendel, and F. Mentré, /Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The NPDE add-on package for R/, Computer Methods and Programs in Biomedicine, 90, pp. 154–166.
 
 [2] A. C. Hooker, C. E. Staatz, and M. O. Karlsson, /Conditional
@@ -308,6 +275,9 @@ weighted residuals (CWRES): A model diagnostic for the FOCE method/,
 Computer Methods and Programs in Biomedicine, 24, pp. 2187–2197.
 
 [3] T. H. T. Nguyen, E. Comets, and F. Mentré, /Extension of NPDE for evaluation of nonlinear mixed effect models in presence of data below the quantification limit with applications to HIV dynamic model/, 39, pp. 499–518.
+
+[4] C. Peck, S. Beal, L. Sheiner, and A. Nichols, /Extended least squares nonlinear regression: a possible solution to the "choice of weights" problem in analysis of individual pharmacokinetic data/, Journal of Pharmacokinetics and Biopharmaceutics, 12, pp.545-558.
+
 
 [fn:1] The conditional mode ETAs are also known as conditional
 parametric ETAs (CPE), empirical Bayes estimates (EBE), POSTHOC
@@ -327,3 +297,13 @@ individual with specified covariates and other model inputs. In addition, one ca
 also use the estimates \(\hat{\theta}\), \(\hat{\Omega}\), and \(\hat{\Sigma}\) to
 calculate the covariance matrix (hence the standard error) of
 individual predictions.
+[fn:3] In a typical PopPK analysis the likelihood is specified implicitly using
+\(\Omega\), \(\Sigma\), and various structure/variability models,
+corresponding to the default behavior and option ~$ESTIMATION ... PREDICTION~.
+Alternatively NONMEM supports explicit specification of likelihood
+values, such as in modeling discrete observations, using the ~$ESTIMATION
+... LIKELIHOOD | -2LOGLIKELIHOOD~ option.
+
+[fn:4] See [[file:/docs/user-guide/advanced/bayesian/#ebe][Bayesian methods]] on how the individual parameter \(\eta\) is
+calculated in MLE, using empirical bayes estimation (EBE) (aka posthoc
+estimation).
