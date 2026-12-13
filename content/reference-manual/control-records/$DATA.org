@@ -2,7 +2,7 @@
 {{< katex >}}{{< /katex >}}
 
 * $DATA
- Describes the NM-TRAN data set
+~$DATA~ control record specifies the data set.
 #+begin_src perl
  $DATA  [filename|*] [(format)] [IGNORE=c1] [NULL=c2]
         [IGNORE=(list)...|ACCEPT=(list)...]
@@ -21,211 +21,134 @@
 #+end_src
 
 ** Discussion
-This  record  specifies  the data set to be used.  It is required with
-the first problem specification.  It must precede  any  other  NM-TRAN
-control  record  that refers to specific data item types.  May also be
-coded ~$INFILE~.
+~$DATA~ is required in the first ~$PROBLEM~, and optional in
+subsequent problems (if any). It must precede any other
+control record that refers to specific data items.  ~$DATA~ has alias
+~$INFILE~.
 
-It optional with the second or subsequent problems.
-If omitted, NONMEM re-uses the data set from the previous problem.
-Note that with the previous problem the user might have modified data items
-from those found in the NONMEM data set at the beginning of that problem
-(e.g. the modification may have occurred in the
-simulation step, or in the initialization/finalization
-step),
-and then the data set used in the current problem (NONMEM's internal
-copy of the data set) contains the modified
-data items.
+Omitting ~$DATA~ in a subsequent problem
+makes NONMEM reuse the data set from the previous problem. Note that
+the data set passed over may not be the original data in the first
+problem, because a previous problem may modify the data set, e.g.,
+through the simulation step or initialization/finalization
+step.
 
 ** Options
 
 *** filename | *
-File name for the data set. Must be the first
-option.  The name may not contain space and must be less than 72
-characters. Commas, semicolons, and parentheses must be in
-single or double quotes, though their use in file names is not recommended.
-Use quotes in case of name collision with other ~$DATA~ options.
+The data file name option must immediately follow ~$DATA~.
+We recommend use quotes to avoid name collision with other ~$DATA~ options.
 
-One may use ~*~ in a subsequent problem to
-re-use the previous data file. It allows no other option except ~CHECKOUT~.
+~$DATA *~ in a subsequent problem indicates
+reuse of the previous data file. In this case, the only permitted option
+is ~CHECKOUT~.
 
 *** (format)
-The format refers to a Fortran format specification to be used by NONMEM
-to read the NONMEM data records.  Note that this specification is to be
-enclosed in parentheses.  Format codes ~F~, ~E~, and ~X~ may be used, but not ~I~.
-The format will also be used by NONMEM to read the NONMEM data records,
-after it had been modified to account for
-generated data items.
-If a format is provided, the label
-~DROP~, the ~WIDE~ option, or the ~NULL~ option, may not be used.
-If a format is omitted, the NONMEM records can still be read, and a format
-specification which is appropriate for reading
-the NONMEM data records will be generated.
-In this case a NONMEM data set is found in [[file:/docs/reference-manual/files/#nmtran_output][file FDATA.]]
+A Fortran format specification enclosed in parentheses specifies how to
+read the data records. Numerical format  ~F~ and ~E~, and spacing
+format ~X~, are permitted, but integer format ~I~ is not.
+~(format)~ cannot be combined with ~$INPUT ...DROP~, the ~WIDE~ option, or the ~NULL~ option.
 
-*** RECORDS=n1
-The number of records to be read from the NM-TRAN data set.  Comments are not counted.   If  NM-TRAN  does  not  drop  any
-      records from its data set (see IGNORE list and ACCEPT list below), then
-      n1 is also the number of records written to the NONMEM data  set.
-      If  NM-TRAN drops records, then the total number of records written to the NONMEM data set is n1  minus  the  number  of  dropped
-      records.
-      With   NONMEM   7.5,  records  may  also  be  dropped  using  the
-      PRED_IGNORE_DATA  block  of  abbreviated  code.  The  same  total
-      applies to these dropped record.  See PRED_IGNORE_DATA below.
+*** Records filtering
+A main function of ~$DATA~ is to specify inclusion/exclusion of data.
+It supports filter by records number, by logical condition, as well
+as by setting the ~PRED_IGNORE_DATA~ variable.
+**** RECORDS=n1
+Read only the first ~n1~ records from the data set, comments excluded.
+The records filtered out by ~IGNORE/ACCEPT~ option is counted in ~n1~.
+By default all records are read.
 
-      If  omitted,  the  records written to the NONMEM data set are all
-      the records in the NM-TRAN data set up to the end-of-file (or  up
-      to  a  NONMEM  FINISH  record)  minus  the  number of comment and
-      dropped records.  May also be coded NRECORDS, RECS, or NRECS.
+~RECORDS~ has alias ~NRECORDS~, ~RECS~, and ~NRECS~.
 
-If the option is coded as =RECORDS=label= for data item =label=,
-NONMEM understands the data records for the problem to start with
-the first data record of the NONMEM data set (at the place where
-the file is positioned before data records are read; see the NOREWIND
-option below), and to include as well, those and only those subsequent
-contiguous data records having the same value of the data item as does the
-first record.  It counts the total
-number of these data records, minus any comment or dropped records,
-and puts this number in the NONMEM control file.
+**** RECORDS=label
+Read only the records that has the same data item, with the data item
+given by "label", ignoring the empty ones.
+In other words, the data used will start with
+the first data record and the subsequent
+contiguous records sharing the same value of the data item.
+A common use of this option is to choose certain subject through
+~RECORDS=ID~ label (or any label that designates subject ID, assumed
+given in ~$INPUT~).
 
-In particular, the ID label may be used (or alternatively, the option
-may be coded =RECORDS=IR=, =RECORDS=INDREC=,
-or =RECORDS=INDIVIDUALRECORD=).
-If a label other than ID is used, the ~$INPUT~ record must precede the
-~$DATA~ record.  If the data are single-subject data,
-the ID data items used to determine the data records for the problem are
-those labeled ID (not .ID.).
+When this option is used in multiple problems, the ~(format)~ option
+must be same in these problem.
 
-If there is more than one problem specification with a ~$DATA~ record that
-includes an option of the form =RECORDS==label, then either none of these
-~$DATA~ records may also include a format specification, or all of them must
-include the same format specification.
+**** IGNORE=c1
+Filter out data records that have "c1" in column 1, essentially
+      using "c1" as the symbol for comments. Default: ~#~.
 
-*** LRECL=n2
-Only needed when the format is omitted, and when either (i)
-the operating system (e.g. IBM/CMS) raises
-a fatal error when a Fortran program tries to read more characters from
-a logical record than the number
-of characters in the record, or (ii) the operating system
-imposes a maximum record length which is smaller than 999 characters (e.g.
-CRAY/CTSS).
-The number n2 is the number of characters in the NONMEM data
-records.
+**** IGNORE=@
+Filter out records that begin with (not just in column 1) an alphabetic character or ~@~.
+This allows using table file with a header column for input data.
 
-*** IGNORE=c1
-      Specifies that any data record having the character c1 in  column
-      1  should be ignored, i.e., these records are not included in the
-      NONMEM data set.  This allows comment records to be  included  in
-      the  NM-TRAN  data set.  In general, records having the character
-      c1 in column 1 will be called "comment records".
-      Also permitted: IGNORE='c' or IGNORE="c",  where  c  may  be  any
-      character  except  space.  Default: "#".  Therefore when IGNORE
-      is omitted, records beginning with "#" is treated as a comment record.
-
-      IGNORE=@  signifies  that  any  data  record having an alphabetic
-      character or @ as its first non-blank character (not just in column  1) should be ignored.  Alphabetic characters are the letters
-      A-Z and a-z.  This permits a table file having header lines to be
-      used as an NM-TRAN data set.
-
-*** IGNORE | ACCEPT=(list)
-      "List"  is  a  list of one or more data item labels, with logical
-      operators   and    values,    of    the    form    "label=value",
-      "label.EQ.value",       "label.NE.value",       "label.GT.value",
-      "label.GE.value", "label.LT.value", and "label.LE.value".   (Fortran  90  logical operators such as '==' '/=' '<' '<=' '>' '>=' "
-      may  also  be  used.)   Thus,  the   following   are   identical:
-      "label=value","label==value","label.EQ.value".   With NONMEM 7.3,
-      "label.NEN.value" and "label.EQN.value" are permitted.  (There is
-      no  Fortran  90  operator  for  this comparison.)  If the logical
-      operator is omitted, the default is "=".  With each data  record,
-      the  value of the data item with the given label and the value in
-      the list are compared according to the logical operator,  and  if
-      result  is "true", the record is ignored, i.e. it is not included
-      in the NONMEM data set (see  example  below).  Such  records  are
-      called  "dropped  records".   With  "=",  "==",  "/=', ".EQ." and
-      ".NE.", the value in the data record and the value  in  the  list
-      are  compared as character strings. Otherwise, they are converted
-      to numeric and compared numerically.   (This  is  the  case  with
-      .NEN.  and .EQN.)  This comparison is made prior to time translation. Hence, the TIME item cannot be compared numerically  if  it
-      contains non-numeric characters such as ":".
-
-      Note:  if  the  data  file is a table file from a previous NONMEM
-      run, values that had been integers (0,1,..) in the original  data
-      file will be real values (0.0000E+00, 1.0000E+00, ...) in the table file.  A comparison for equality or inequality should now  be
-      for the real value. E.g.
-      #+begin_src perl
-      IGNORE=(OCC==1.0000E+00).
-      #+end_src
-      With NONMEM 7 the default format for the table file is PE11.4, as
-      in the examples above.  The FORMAT option of ~$TABLE~ may  be  used
-      to  change  this and the values used in a subsequent  IGNORE will
-      have to be changed accordingly.
-      The .NEN. and .EQN.  operators  that  are  described  above  will
-      always work.
-
-      A  data  item  label  along  with a logical operator and value is
-      called a condition.  A list may contain several conditions; these
-      should be separated by commas, and the list should be enclosed in
-      parentheses.  Up to 100 different conditions  altogether  can  be
-      specified.  IGNORE=(list) may be used with IGNORE=c, where c is a
-      character.  Multiple IGNORE options with different lists  may  be
-      used.   A  list may span one or more NM-TRAN records.  The use of
-      "=" after IGNORE is optional, but parentheses are  required  with
-      this  form  of  IGNORE.  Values may be alphabetic or numeric, and
-      may optionally be surrounded by single quotes ' or double  quotes
-      ".   Quotes  are  required if a value contains special characters
-      such as =.  However, a value may not contain  spaces  or  commas.
-      No format specification is permitted with this form of IGNORE.
-
-      A data item type may be dropped from the NONMEM data set by means
-      of the DROP or SKIP synonym on the ~$INPUT~ record,  after  records
-      are  dropped  due  to  a  condition  based on the data item type.
-      E.g.,
-      #+begin_src perl
-        $INPUT ... GEN=SKIP ...
-        $DATA file IGNORE=(GEN='M')
-      #+end_src
-      Records having GEN equal to 'M' will be dropped, and the GEN data
-      item  type  will  then  be  omitted  from the NONMEM data set.  A
-      dropped data item may be any alphanumeric string (without a  data
-      item delimiter - a blank or a comma).
-
-      If  there  is more than one condition, then records satisfying at
-      least one of these conditions will be dropped.   In  effect,  the
-      conditions  for  dropping  a  record are connected by the implied
-      conjunction ".OR.".  E.g.
-      #+begin_src f90
-        IGNORE=(GEN.EQ.1,AGE.GT.60).
-      #+end_src
-      Records having GEN equal to 1 or AGE greater than 60 are dropped.
-      All others are accepted.
-
-Opposite to IGNORE, the ACCEPT option specifies conditions for
-acceptance of records. For example,
+**** IGNORE | ACCEPT=(list)
+Use logical expressions to filter records. Expressions in the list are
+combined using ~.OR.~ operation. Namely, ~IGNORE=(list)~ removes
+records that meet /any/ of the listed conditions, and ~ACCEPT=(list)~
+keeps only the records that meet /any/ of the listed conditions. For
+example
 #+begin_src f90
-  ACCEPT=(GEN.EQ.1,AGE.GT.60)
+  IGNORE=(GEN.EQ.1,AGE.GT.60).
 #+end_src
-means records with GEN=1 /or/ AGE>60 are accepted, and all others are dropped. On the other hand
+will filter out records with ~GEN==1~ or ~AGE>60~. On the other hand,
 #+begin_src f90
-  ACCEPT=(GEN.NE.0,AGE.LE.60)
+  ACCEPT=(GEN.NE.1,AGE.LE.60)
 #+end_src
-means records with GEN
-means records with GEN=1 /and/ AGE>60 are accepted, and all others are dropped.
+will (assume ~GEN~ is 1 or 0) keep only records with ~GEN=1~ /and/ ~AGE>60~.
 
-An ACCEPT list cannot be used together with an
-IGNORE list but may be used with the IGNORE=c option.
-*** PRED_IGNORE_DATA (NM75)
+The logical expressions can be Fortran comparison operators:
+- Equal to: ~label=value~, ~label.EQ.value~, ~label==value~.
+
+- Not equal to: ~label/=value~, ~label.NE.value~.
+
+- Greater than: ~label.GT.value~, ~label > value~.
+
+- Greather then or equal to: ~label.GE.value~, ~label >= value~.
+
+- Less than: ~label.LT.value~, ~label < value~.
+
+- Less than or equal to: ~label.LE.value~, ~label <= value~.
+
+In addition, one can use
+- Not equal to: ~label.NEN.value~, ~label.EQN.value~.
+
+Though one can omit the logical operator to indicate "equal to" condition, this is not recommended.
+
+We note the following.
+- the ~TIME~ item cannot be compared numerically  if  it contains non-numeric characters such as ~:~.
+
+- Since the data are passed on as numeric,  the original integer data would become real values in subsequent problems.  Thus a comparison for equality or inequality in those probems should use for the real value, e.g.
+ #+begin_src perl
+   IGNORE=(OCC==1.0000E+00).
+ #+end_src
+- When ~$INPUT ...DROP~ or ~$INPUT ...SKIP~ options are used, the
+  removal of the data items happens /after/ they are potentially used
+  in filtering the data records. For example,
+  #+begin_src perl
+    $INPUT ... GEN=SKIP ...
+    $DATA file IGNORE=(GEN='M')
+  #+end_src
+  will filter out records with ~GEN=='M'~, then drop the ~GEN~ data item.
+
+- ~ACCEPT=list~ can be used with the ~IGNORE=c~ option but not with ~IGNORE=list~.
+
+**** PRED_IGNORE_DATA (NM75)
 :PROPERTIES:
 :CUSTOM_ID: pred_ignore_data_option
 :END:
-The ~$DATA IGNORE=(list)~ and ~$DATA ACCEPT=(list)~ options provide a limited means of filtering the input data set, which is performed by NMTRAN.  To provide more elaborate filtering for excluding data, PRED can instruct NONMEM to filter out additional data records at the beginning of the run or problem.
-
-This is done by creating a ~PRED_IGNORE_DATA_TEST==1 IF~ block presented in ~$INFN~, ~$PK~, or ~$PRED~. For eample:
+For more sophisticated data filtering, one can use
+conditions with the reserved variable ~PRED_IGNORE_DATA_TEST~ and
+~PRED_IGNORE_DATA~ in ~$INFN~, ~$PK~, or ~$PRED~.
+~PRED_IGNORE_DATA_TEST==1~ indicates that the NONMEM is in
+the stage of filtering data records. During that stage, any data
+record with ~PRED_IGNORE_DATA~ set to non-zero will be flagged to be ignored.
+For eample,
 #+begin_src perl
 $INFN
 IF(PRED_IGNORE_DATA_TEST==1) THEN
  PRED_IGNORE_DATA=0
  IF(AGE>35.0) PRED_IGNORE_DATA=1
- IF( ID>10.AND.ID<18.OR.ID>60.AND.ID<70 ) PRED_IGNORE_DATA=1
+ IF(ID>10.AND.ID<18.OR.ID>60.AND.ID<70) PRED_IGNORE_DATA=1
  RETURN ;# Assures no additional code in INFN is executed (saves time)
 ENDIF
 #+end_src
@@ -235,20 +158,18 @@ $PRED
 IF(PRED_IGNORE_DATA_TEST==1) THEN
 PRED_IGNORE_DATA=0
  IF(AGE>35.0) PRED_IGNORE_DATA=1
- IF( ID>10.AND.ID<18.OR.ID>60.AND.ID<70 ) PRED_IGNORE_DATA=1
-RETURN ;# Assures no additional code in PRED is executed (saves time)
+ IF(ID>10.AND.ID<18.OR.ID>60.AND.ID<70) PRED_IGNORE_DATA=1
+ RETURN ;# Assures no additional code in PRED is executed (saves time)
 ENDIF
 #+end_src
-If ~PRED_IGNORE_DATA~ is set to a non-zero value, then the data record
-is ignored, and excluded from the internal data set.  This allows the
-user to use more complex, multi-line and Fortran syntax based, logical
-operations on data record exclusions.
+flags subjects with ~AGE>35.0~ or certain ~ID~ range to be filtered out.
 
-When ~PRED_IGNORE_DATA_TEST=1~, then ~ICALL~ is set to -1.  the following variables have properly defined values during this call:
+When ~PRED_IGNORE_DATA_TEST=1~, ~ICALL=-1~.  The following variables
+are properly defined in this condition:
 #+begin_src perl
 NEWIND, NEWL2,IPROB, NPROB, S1NUM, S2NUM, S1NIT, S2NIT, S1IT, S2IT
 #+end_src
-So, it is possible to restrict PRED_IGNORE_DATA actions to a particular problem number:
+For example, it is possible to restrict ~PRED_IGNORE_DATA~ actions to a particular problem number:
 #+begin_src perl
 IF(IPROB==2.AND.PRED_IGNORE_DATA_TEST==1) THEN
  PRED_IGNORE_DATA=0
@@ -257,10 +178,9 @@ IF(IPROB==2.AND.PRED_IGNORE_DATA_TEST==1) THEN
  RETURN
 ENDIF
 #+end_src
+On the other hand, no other variables are properly defined, including ~THETA~, data record information such as ~NIREC~, ~NDREC~, etc., and no calls to complicated functions that  such as ~RANDOM()~ will be valid (simple functions, such as built-in Fortran functions, are fine).  Furthermore, changes to data items may not be made during this call.  Any other functions of ~$INFN~, such as data modification, ~RANDOM()~ calls, etc., should be made with separate ~ICALL==0~ or ~ICALL==1~ blocks.
 
-No other variables are properly defined during ~PRED_IGNORE_DATA_TEST=1~, such as THETAS, data record information such as NIREC, NDREC, etc., and no calls to complicated functions that  such as ~RANDOM()~ will be valid (simple functions, such as built-in Fortran functions, are fine).  Furthermore, changes to data items may not be made during this call.  Any other functions of ~$INFN~, such as data modification, ~RANDOM()~ calls, etc., should be made with separate ~ICALL==0~ or ~ICALL==1~ blocks.
-
-If the user write his own INFN routine in which ~PRED_IGNORE_DATA~
+If the user write his own ~INFN~ routine in which ~PRED_IGNORE_DATA~
 code is constructed, then NONMEM needs to be informed with the ~$DATA PRED_IGNORE_DATA~ option.  For example:
 #+begin_src perl
 $PROB  THEOPHYLLINE   POPULATION DATA
@@ -289,82 +209,51 @@ with =myinfn.f90=
 If  ~PRED_IGNORE_DATA_TEST~ and ~PRED_IGNORE_DATA~ are used only in verbatim code, it
 is also necessary to code the ~$DATA PRED_IGNORE_DATA~ option.
 
+*** LRECL=n2
+Legacy option. ~n2~ specifies the number of
+characters in the NONMEM data records. Only allowed when ~(format)~ is omitted. It is used when
+operating system raises error when requested to read more characters
+than the actual length of a record (e.g.
+IBM/CMS system), or limits record length to be less than 999
+characters (e.g. CRAY/CTSS systems). .
+
 *** NULL=c2
-Default to null/blank, the option specifies a character ~c2~ that will
-replace null data items in the NM-TRAN data,  e.g.
-~NULL=0~. Null data items consist of a single dot ~.~ or consecutive
-commas or consecutive tab characters.  ~c2~ may be  any  character
-except space (" ") or semicolon (";"). Also  permitted: ~NULL='c'~ and
-~NULL="c"~, where ~c~ may be any character. If omitted,
-NM-TRAN replaces  each  null  with  a space.
+Use ~c2~ to replace null data (data specified as ~.~ or space).  ~c2~ may be  any  character except space (" ") or semicolon (";"). Default: single space.
 
 *** NOWIDE | WIDE
-NOWIDE requests  that  NM-TRAN  attempt  to  limit FDATA to
-80-character records.  Space between adjacent columns may  be
-suppressed  and multi-line records may be generated.  This is the
-default. WIDE requests  that  FDATA  contain  single-line  records,
-and that at least one space separate columns.  (Records in FDATA  will
-never be  wider  than 300 characters.)  With this option, there will
-be no FINISH (FIN) record in the NONMEM data set.
+- ~NOWIDE~ (default):  limit FDATA to 80-character records;
+- ~WIDE~:  FDATA  contain  single-line  records with space-separated
+  columns (the maximum number of characters per line is 300). This
+  option cannot be combined with ~FINISH~ record.
 
 *** NOREWIND|REWIND
-=NOREWIND= specifies that the file is not to be
-rewound before it is read, and =REWIND= specifies that the file is to be
-rewound.
-These options are ignored if used on the ~$DATA~ record appearing in the first
-problem specification of the NONMEM control stream, or on a ~$DATA~ record
-appearing in a subsequent problem specification when this record contains a
-file name different from that contained on the ~$DATA~ record of the prior
-problem specification.  In these cases the file is automatically rewound.
-These options are relevant only when there are
-multiple problem specifications in the NONMEM control stream, and when the
-~$DATA~ records appearing in two consecutive problem specifications, corresponding
-to two problems A and B, contain the
-same file name.  In this situation:
-
-When the ~$DATA REWIND~ option is used for problem B, the
-first NONMEM data set on the file is re-used for problem B.
-If NONMEM does not modify this data set,
-then an instruction to rewind the (same) file is also contained in the
-NONMEM control stream problem specification for problem B.
-If NONMEM does modify the data set, then the NONMEM data set for problem B is
-placed on FDATA
-after the last NONMEM data set already present on FDATA, and no instruction to
-rewind FDATA is contained in the NONMEM control stream problem specification
-for problem B.
-
-If the ~$DATA NOREWIND~ options is used for problem B, or neither option is used, then the file is not
-rewound, and the NONMEM data set on this file that follows the one used for
-problem A is used for problem B.  In this case note that the ~$DATA~
-record with problem A must have contained the =RECORDS= option or the
-NONMEM data set used for problem A must end with a FINISH record.
-Also in this case, no instruction to rewind the file containing the NONMEM
-data set for problem B (whether this file is the file named in the ~$DATA~ record or whether
-it is FDATA) is contained in the NONMEM control stream problem specification
-for problem B.
-
+When a subsequent problem uses the same data file from the previous
+problem, one can choose to not rewind the file so that the file is
+read from where the last problem is finished.
+- =REWIND=: rewind file data file.
+- =NOREWIND= (default):  do not rewind the file; In this case note
+  that the ~$DATA~ record with problem A must have contained the
+  =RECORDS= option or the data set used for the previous problem must
+  end with a ~FINISH~ record.
 
 *** CHECKOUT
-Requests  that  NONMEM implement the data checkout mode, in which the
-PRED  routine  is  not  called  and  predictions,  residuals, weighted
-residuals and the objective function are not computed. May also be
-coded CHECKDATA.  No tasks other than ~$TABLE~ or ~$SCAT~ can be
-specified. With NONMEM 7.5, an additional file, FDATA.csv is  produced
-that outputs  the contents of its input data file (typically FDATA) in
-a comma delimited file format, so you can check how NONMEM interprets
-the  input data.  If the ~$DATA REPL~ option or the ~REPL_~ data item
-is used, the replicated form of the data will appear in FDATA.csv.
+Requests the data checkout mode. In this mode, ~PRED/PK/ERROR~ are
+not  executed, thus the  predictions,  residuals, weighted residuals,
+and the objective function are not computed. This is used to check how
+NONMEM interprets the input data. If the ~$DATA REPL~ option or the
+~REPL_~ data item is used, the replicated form of the data will appear
+in the FDATA.csv output.
 
 *** NOOPEN
-      NM-TRAN will not open the named data file.  This permits the data
-      file to be created by one problem and used in a subsequent  problem  of the same run.  May not be used with options IGNORE, DROP,
-      or when data items ID, MDV, or EVID must be generated by NM-TRAN.
-      With  NOOPEN,  a  format  specification is required.  No day-time
-      translation takes place.
+Do not open the data file.  This is used to create a data file
+in one problem and use it in another problem. The option cannot be
+combined with data records or data item filtering/selection, such as
+~IGNORE~ or ~$INPUT ...DROP~, or when data items ID, MDV, or EVID must
+be generated by NM-TRAN. ~NOOPEN~ must be used with ~(format)~. It
+does not support day-time translation.
 
 *** LAST20=n3
-      Override the LAST20 constant in  resource/TRGLOBAL.f90  (default:
-      50).
+Override the LAST20 constant in ~resource/TRGLOBAL.f90~  (default: 50).
       One or two digit years > LAST20 are assumed to be in the 1900's,
       One or two digit years <= LAST20 are assumed to be in the 2000's.
       E.g,.  suppose LAST20=50. Then two digit years are interpreted as
@@ -419,13 +308,7 @@ is used, the replicated form of the data will appear in FDATA.csv.
       whether or not ":" appears in any II data value.
 
 *** BLANKOK
-Specifies that blank lines are permitted in the NM-TRAN data set. With
-all versions prior to NONMEM VI 2.0 a blank line was permit- ted, and
-was copied to the NONMEM data set. A warning message was issued.  With
-later versions, NM-TRAN stops with an error message when there is a
-blank line  in  the  NM-TRAN  data  set.   Option BLANKOK  restores
-the  previous behavior.  There is no abbreviation. BLANKOK must be
-coded in full.
+Allow blank lines in the input data set.
 
 *** MISDAT=r (NM74)
 A numerical value indicating a missing data  value  in  the  data set,
