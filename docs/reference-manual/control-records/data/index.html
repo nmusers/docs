@@ -26,14 +26,14 @@
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="reference-manual">
-		<meta property="article:modified_time" content="2026-04-12T11:20:01-07:00">
+		<meta property="article:modified_time" content="2026-12-12T18:32:32-08:00">
 
 
 	<meta itemprop="name" content="$DATA">
 	<meta itemprop="description" content="$DATA $DATA control record specifies the data set.
 1 2 3 4 5 6 7 8 9 10 11 12 13 14 $DATA [filename|*] [(format)] [IGNORE=c1] [NULL=c2] [IGNORE=(list)...|ACCEPT=(list)...] [PRED_IGNORE_DATA] [NOWIDE|WIDE] [CHECKOUT] [RECORDS=n1|RECORDS=label] [LRECL=n2] [NOREWIND|REWIND] [NOOPEN] [LAST20=n3] [TRANSLATE=(list)] [BLANKOK] [MISDAT=r...] [FDATACSV...] [REPL=n...] ;# EXAMPLE $DATA DATAFILE Discussion $DATA is required in the first $PROBLEM, and optional in subsequent problems (if any). It must precede any other control record that refers to specific data items. $DATA has alias $INFILE.">
-	<meta itemprop="dateModified" content="2026-04-12T11:20:01-07:00">
-	<meta itemprop="wordCount" content="2739">
+	<meta itemprop="dateModified" content="2026-12-12T18:32:32-08:00">
+	<meta itemprop="wordCount" content="2434">
 
 <title>$DATA • NONMEM Documentation</title>
 <link rel="icon" href="/docs/favicon.svg" type="image/svg+xml">
@@ -45,7 +45,7 @@
 <link rel="stylesheet" href="/docs/book.min.cd4e647da92db99c6ebffa4a73b162522c3b9dfbc30d6570d9df272667f71df3.css" integrity="sha256-zU5kfaktuZxuv/pKc7FiUiw7nfvDDWVw2d8nJmf3HfM=" crossorigin="anonymous">
 
 
-<script type="module" src="/docs/en.search.min.69876a4fbbfd05a989307d18c4233097b1a35303d00924e66bb61c94df932a54.js" integrity="sha256-aYdqT7v9BamJMH0YxCMwl7GjUwPQCSTma7YclN&#43;TKlQ=" crossorigin="anonymous"></script>
+<script type="module" src="/docs/en.search.min.ae86e37cfe87e883a0c5739830024e8f3e9c69844bfd071cfe89d3b3c2a2c783.js" integrity="sha256-robjfP6H6IOgxXOYMAJOjz6caYRL/Qcc/onTs8Kix4M=" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&family=Lora:wght@500..700&display=swap">
@@ -1996,10 +1996,9 @@ NOWIDE | WIDE
 </h4>
 <div id="outline-text-headline-15" class="outline-text-4">
 <ul>
-<li><code>NOWIDE</code> (default):  limit FDATA to 80-character records;</li>
-<li><code>WIDE</code>:  FDATA  contain  single-line  records with space-separated
-columns (the maximum number of characters per line is 300). This
-option cannot be combined with <code>FINISH</code> record.</li>
+<li><code>NOWIDE</code> (default):  limit the generated <code>FDATA</code> file <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup> to 80-character records;</li>
+<li><code>WIDE</code>:  allow space-seprated long lines (300 characters at maximum)
+in <code>FDATA</code>. This option cannot be combined with <code>FINISH</code> record.</li>
 </ul>
 </div>
 </div>
@@ -2008,7 +2007,7 @@ option cannot be combined with <code>FINISH</code> record.</li>
 NOREWIND|REWIND
 </h4>
 <div id="outline-text-headline-16" class="outline-text-4">
-<p>When a subsequent problem uses the same data file from the previous
+<p>When a subsequent problem&#39;s <code>$DATA</code> specifies the same data file from the previous
 problem, one can choose to not rewind the file so that the file is
 read from where the last problem is finished.</p>
 <ul>
@@ -2051,11 +2050,14 @@ does not support day-time translation.</p>
 LAST20=n3
 </h4>
 <div id="outline-text-headline-19" class="outline-text-4">
-<p>Override the LAST20 constant in <code>resource/TRGLOBAL.f90</code>  (default: 50).
-      One or two digit years &gt; LAST20 are assumed to be in the 1900&#39;s,
-      One or two digit years &lt;= LAST20 are assumed to be in the 2000&#39;s.
-      E.g,.  suppose LAST20=50. Then two digit years are interpreted as
-      follows:</p>
+<p>This option is used to avoid ambiguity when a data file uses two-digit
+&#34;year&#34; in <code>TIME</code>, as two digits <code>xx</code> could mean <code>19xx</code> or <code>20xx</code>.
+NONMEM sees <code>n3</code> as the threshold so that:</p>
+<ul>
+<li>when <code>xx</code> is greater than <code>n3</code> it means <code>20xx</code>;</li>
+<li>when <code>xx</code> is less than or equal to <code>n3</code> it means <code>19xx</code>.</li>
+</ul>
+<p>By default <code>LAST30=50</code>. Thus</p>
 <div class="src src-f90">
 <div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
 <table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
@@ -2063,14 +2065,15 @@ LAST20=n3
 </span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
 </span></code></pre></td>
 <td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-f90" data-lang="f90"><span style="display:flex;"><span> <span style="color:#ff9f43">00</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">50</span> <span style="color:#ff6ac1">=</span> <span style="color:#ff9f43">2000</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">2050</span>
-</span></span><span style="display:flex;"><span> <span style="color:#ff9f43">51</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">99</span> <span style="color:#ff6ac1">=</span> <span style="color:#ff9f43">1951</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">1999</span></span></span></code></pre></td></tr></table>
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-f90" data-lang="f90"><span style="display:flex;"><span>  <span style="color:#ff9f43">00</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">50</span> <span style="color:#ff6ac1">=</span> <span style="color:#ff9f43">2000</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">2050</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">51</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">99</span> <span style="color:#ff6ac1">=</span> <span style="color:#ff9f43">1951</span><span style="color:#ff6ac1">-</span><span style="color:#ff9f43">1999</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
 </div>
-<p>LAST20=-1 can be used when two digit years span  the  year  2051.
-      All  two  digit  years will be assumed to be in the same century.
-      If year is recorded with four digits, it is always processed correctly and the value of LAST20 is of no consequence.</p>
+<p>
+<code>LAST20=-1</code> can be used when two digit years span  the  year  2051.</p>
+<p>
+All  two-digit  years will be assumed to be in the same century.</p>
 </div>
 </div>
 <div id="outline-container-headline-20" class="outline-4">
@@ -2161,10 +2164,10 @@ BLANKOK
 MISDAT=r (NM74)
 </h4>
 <div id="outline-text-headline-22" class="outline-text-4">
-<p>A numerical value indicating a missing data  value  in  the  data set,
-which  is  displayed on <code>$TABLE</code> table outputs, but is safely
-interpreted as 0 by other steps of NONMEM. May be used up  to  20
-times. Example:</p>
+<p>Treat numeric value <code>r</code> in the data file as an indicator of missing
+values, so that the corresponding entries are assumed to be zero by
+NONMEM, while the <code>$TABLE</code> output still retain the original values.
+For example</p>
 <div class="src src-perl">
 <div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
 <table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
@@ -2175,6 +2178,7 @@ times. Example:</p>
 </div>
 </div>
 </div>
+<p>treats any entry with value <code>1.0E-99</code> or <code>1.0E-102.</code> as missing data.</p>
 </div>
 </div>
 <div id="outline-container-repl" class="outline-4">
@@ -2182,44 +2186,10 @@ times. Example:</p>
 REPL=n (NM75)
 </h4>
 <div id="outline-text-repl" class="outline-text-4">
-<p>For clinical trial simulations, one can create a data file
-containing template subjects, then replicate them a number of
-times. As of NM75, NONMEM will replicate each subject REPL=n times, and then
-utilize this expanded data set <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup>. For example, suppose a data
-file, called template.csv, contains 3 subjects, each one representing
-a particular covariate type, dosing type, and/or sample time pattern.
-The desire is that each of these subjects be replicated 100 times in
-the data set.  This is done with the following record.</p>
-<div class="src src-perl">
-<div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
-</span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-perl" data-lang="perl"><span style="display:flex;"><span><span style="color:#ff5c57">$DATA</span> template<span style="color:#ff6ac1">.</span>csv ignore<span style="color:#ff6ac1">=</span><span style="color:#ff5c57">@</span> <span style="color:#ff5c57">REPL</span><span style="color:#ff6ac1">=</span><span style="color:#ff9f43">100</span></span></span></code></pre></td></tr></table>
-</div>
-</div>
-</div>
-<p>Make sure that the ID values of the template are integer valued.  If
-the number of replications is greater than the difference between two
-consecutive ID values in the template, NONMEM will add a fractional
-value to each replicate subject, so that the integer portion of the ID
-is the original ID, and the fractional portion represents the
-replication number (NONMEM does not require integer valued ID’s, only
-unique ID numbers that have no more than 14 significant digits).
-Otherwise, the replicate ID’s will be integer incremented.  To assure
-only integer ID’s are created, make sure the template ID’s are spaced
-by an amount greater than the number of replications desired for each
-subject.</p>
+<p>Replicate the data from the data file <code>n</code> times and use the replicated
+data in NONMEM <sup class="footnote-reference"><a id="footnote-reference-1" href="#footnote-1">1</a></sup>.</p>
 <p>
-To specify a different replication for each subject, a reserved data
-item has been introduced in nm75, called REPL_, the value of which
-will be used as the replication number for that subject. If  both are
-used  the <a href="/docs/reference-manual/data/#REPL_">REPL_ data item</a> applies first, and the REPL option applies
-second. If the value is fractional, it will be truncated to the
-nearest integer.  Only the REPL_ value of the first record of each
-individual will be used to determine its replication.  For example,
-with control stream</p>
+For example,</p>
 <div class="src src-perl">
 <div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
 <table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
@@ -2227,12 +2197,109 @@ with control stream</p>
 </span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
 </span></code></pre></td>
 <td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-perl" data-lang="perl"><span style="display:flex;"><span><span style="color:#ff5c57">$INPUT</span> ID TIME  AMT  RATE EVID MDV DV  REPL_
-</span></span><span style="display:flex;"><span><span style="color:#ff5c57">$DATA</span> warfarin<span style="color:#ff6ac1">.</span>dat ignore<span style="color:#ff6ac1">=</span>C</span></span></code></pre></td></tr></table>
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-perl" data-lang="perl"><span style="display:flex;"><span><span style="color:#ff5c57">$INPUT</span> ID TIME AMT RATE EVID MDV DV
+</span></span><span style="display:flex;"><span><span style="color:#ff5c57">$DATA</span> data<span style="color:#ff6ac1">.</span>tab ignore<span style="color:#ff6ac1">=</span>C REPL<span style="color:#ff6ac1">=</span><span style="color:#ff9f43">5</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
 </div>
-<p>and data file</p>
+<p>will replicate the population data five times. So if <code>data.tab</code> contains</p>
+<div class="src src-r">
+<div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
+<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">4
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5
+</span></code></pre></td>
+<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span>   CID TIME  AMT RATE EVID MDV   DV
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">1.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">1.0</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">2.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">2.0</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+</div>
+<p>then the actual data used by NONMEM would be (this can be checked in <code>FDATA.csv</code>):</p>
+<div class="src src-r">
+<div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
+<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 1
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 2
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 3
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 4
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 5
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 6
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 7
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 8
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f"> 9
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">10
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">11
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">12
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">13
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">14
+</span></code></pre></td>
+<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span>   CID TIME  AMT RATE EVID MDV   DV
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">1.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">1.0</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">2.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">2.0</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">3.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">3.0</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">4.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">4.0</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#78787e">## ...</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">9.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">9.0</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">10.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">10.0</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+</div>
+<p>Note that NONMEM will create unique IDs for the generated data. The
+IDs are not necessarily integers because NONMEM only requires
+distinct individual IDs.</p>
+<p>
+NONMEM also provides reserved data item <code>REPL_</code> so that one can generate
+different number of replications for different subjects. When used
+together, the effects of
+<code>REPL_</code> and <code>$DATA ...REPL</code> are compounded, with <code>REPL_</code> applied
+first, followed by <code>$DATA ...REPL</code>. So if we change the above example as</p>
+<div class="src src-perl">
+<div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
+<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
+</span></code></pre></td>
+<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-perl" data-lang="perl"><span style="display:flex;"><span><span style="color:#ff5c57">$INPUT</span> ID TIME AMT RATE EVID MDV DV REPL_
+</span></span><span style="display:flex;"><span><span style="color:#ff5c57">$DATA</span> data<span style="color:#ff6ac1">.</span>tab ignore<span style="color:#ff6ac1">=</span>C REPL<span style="color:#ff6ac1">=</span><span style="color:#ff9f43">5</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+</div>
+<p>With</p>
+<div class="src src-r">
+<div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
+<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">4
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5
+</span></code></pre></td>
+<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span>   CID TIME  AMT RATE EVID MDV   DV REPL_
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">1.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>     <span style="color:#ff9f43">2</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">1.0</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>     .
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">2.0</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>     <span style="color:#ff9f43">4</span>
+</span></span><span style="display:flex;"><span>   <span style="color:#ff9f43">2.0</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>     <span style="color:#ff9f43">.</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+</div>
+<p>the generated data set would contain 30 replications (10 for subject
+ID=1, 20 for subject ID=2):</p>
 <div class="src src-r">
 <div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
 <table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
@@ -2255,85 +2322,48 @@ with control stream</p>
 </span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">17
 </span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">18
 </span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">19
+</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">20
 </span></code></pre></td>
 <td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span>CID TIME    AMT  RATE EVID MDV DV    REPL_
-</span></span><span style="display:flex;"><span><span style="color:#ff9f43">1.0</span> <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">1</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">0.0</span>   <span style="color:#ff9f43">2</span>
-</span></span><span style="display:flex;"><span><span style="color:#ff9f43">1.0</span> <span style="color:#ff9f43">0.5</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>1.0 <span style="color:#ff9f43">1.0</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>1.0 <span style="color:#ff9f43">2.0</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>1.0 <span style="color:#ff9f43">6.0</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>1.0 <span style="color:#ff9f43">24.0</span>    <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>1.0 <span style="color:#ff9f43">36.0</span>    <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>1.0 <span style="color:#ff9f43">72.0</span>    <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>1.0 <span style="color:#ff9f43">120.0</span>   <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">1</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">0.0</span>   <span style="color:#ff9f43">3</span>
-</span></span><span style="display:flex;"><span><span style="color:#ff9f43">2.0</span> <span style="color:#ff9f43">0.5</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">1.0</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">2.0</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">6.0</span>     <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">24.0</span>    <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">36.0</span>    <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">72.0</span>    <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   .
-</span></span><span style="display:flex;"><span>2.0 <span style="color:#ff9f43">120.0</span>   <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">1.0</span>   <span style="color:#ff9f43">.</span></span></span></code></pre></td></tr></table>
+<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-r" data-lang="r"><span style="display:flex;"><span>    CID TIME  AMT RATE EVID MDV   DV
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.000</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.000</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.010</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.010</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.000</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.000</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.001</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.001</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.002</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.002</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.003</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.003</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.020</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.020</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.030</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">80.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">1.030</span>  <span style="color:#ff9f43">0.6</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.004</span>  <span style="color:#ff9f43">0.0</span> <span style="color:#ff9f43">70.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">1</span>   <span style="color:#ff9f43">1</span>  <span style="color:#ff9f43">0.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#ff9f43">2.004</span>  <span style="color:#ff9f43">0.5</span>  <span style="color:#ff9f43">0.0</span>  <span style="color:#ff9f43">0.0</span>    <span style="color:#ff9f43">0</span>   <span style="color:#ff9f43">0</span>  <span style="color:#ff9f43">1.0</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#78787e">## ...</span></span></span></code></pre></td></tr></table>
 </div>
 </div>
 </div>
-<p>data of subject 1 will be replicated 2 times within NONMEM, and data of subject 2 will be replicated 3 times.  The ID values of the replicates will be 1.00, 1.01, 2.0, 2.01, 2.02.</p>
 <p>
-Using the <code>$DATA REPL</code> option along with the <code>REPL_</code> data item such as:</p>
-<div class="src src-perl">
-<div class="highlight"><div style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;">
-<table style="border-spacing:0;padding:0;margin:0;border:0;"><tr><td style="vertical-align:top;padding:0;margin:0;border:0;">
-<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1
-</span><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2
-</span></code></pre></td>
-<td style="vertical-align:top;padding:0;margin:0;border:0;;width:100%">
-<pre tabindex="0" style="color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-perl" data-lang="perl"><span style="display:flex;"><span><span style="color:#ff5c57">$INPUT</span> ID TIME  AMT  RATE EVID MDV DV  REPL_
-</span></span><span style="display:flex;"><span><span style="color:#ff5c57">$DATA</span> warfarin<span style="color:#ff6ac1">.</span>dat ignore<span style="color:#ff6ac1">=</span>C REPL<span style="color:#ff6ac1">=</span><span style="color:#ff9f43">100</span></span></span></code></pre></td></tr></table>
-</div>
-</div>
-</div>
-<p>will result in 200 replications for subject 1, and 300 replications
-for subject 2.  The order in which they appear will be as follows.
-Two replicates of subject 1 followed by 3 replicates of subject 2, and
-this pattern is replicated 100 times. If one subject type takes much
-longer than another to compute during estimation,  this pattern allows
-the best load balancing for  parallelization.</p>
-<p>
-the DV patterns will be identically replicated as well, so replicated
-data templates make sense only if you will be using <code>$SIML</code> or <code>$DESIGN</code>
-to subsequently create the unique DV patterns for each replicated
-subject.</p>
+Since DV values are also replicated, the <code>REPL</code> option is most often
+used along with <code>$SIML</code> or <code>$DESIGN</code> to create DVs for the generated
+subjects.</p>
 </div>
 </div>
 <div id="outline-container-headline-24" class="outline-4">
 <h4 id="headline-24">
-NOFDATACSV (NM760)
+NOFDATACSV (NM76)
 </h4>
 <div id="outline-text-headline-24" class="outline-text-4">
-<p>An  additional  file, FDATA.csv is produced that outputs the contents of its input data file (typically FDATA) in a  comma  input
-      data.  The records in FDATA.csv may differ from those in FDATA in
-      the following cases.  If REPL/REPL_ is used, the replicated  form
-      of  the data will appear in FDATA.csv.  Also, records excluded by
-      PRED_IGNORE_DATA will not be present in FDATA.csv.  The  creation
-      of  FDATA.csv  can  cause  a long period of data file loading and
-      processing at the beginning of a run, if the FDATA file  is  very
-      large  (such  as  &gt;1 MB).  As of nm760, the creation of this file
-      can be prevented by adding the <code>$DATA NOFDATACSV</code> option.</p>
-<p>
- Another  change  in  NONMEM  VI  2.0 is that tab characters (and other
- characters that are smaller than blank  in  the  computer&#39;s  collating
- sequence,  such  as carriage return &#34;^M&#34;) are permitted in NM-TRAN input
- files.  In the NM-TRAN data set they are treated like commas, i.e., as
- field delimiters.  In the NM-TRAN control stream they are converted to
- spaces.  They are left unchanged in verbatim code.  With NONMEM 7, the
- last non-blank character on the line is replaced by a space if it is a
- low-value character.</p>
-<p>
- Note: The character &#34;:&#34; in TIME or II  data  items  requests  day-time
- translation  of  TIME  or  II  values. These values must have the form
- hh:mm or hh:mm:ss (NM73).</p>
+<p>As shown above, one can use the generated <code>FDATA.csv</code> to check the effects
+of <code>REPL</code>.  The same with the <code>PRED_IGNORE_DATA</code> application:
+<code>FDATA.csv</code> will not contain the filtered out records. The <code>FDATA.csv</code>
+file is mainly for debugging. One can stop NONMEM from creating this
+file with option <code>NOFDATACSV</code>.</p>
 </div>
 </div>
 </div>
@@ -2346,10 +2376,9 @@ NOFDATACSV (NM760)
 <div class="footnote-definition">
 <sup id="footnote-1"><a href="#footnote-reference-1">1</a></sup>
 <div class="footnote-body">
-<p>Note that the NONMEM data set is typically the file FDATA
-generated  by  NM-TRAN.  If there is nothing for NM-TRAN to change and
-the format is supplied on the <code>$DATA</code> record, the file named on the
-<code>$DATA</code>  record  is  the  NONMEM data set.</p>
+<p>Note that the NONMEM data set is typically the file <code>FDATA</code>
+generated by NM-TRAN, with potential transformations of the original
+data file.</p>
 </div>
 </div>
 </div>
@@ -2363,9 +2392,9 @@ the format is supplied on the <code>$DATA</code> record, the file named on the
   <div class="flex flex-wrap justify-between">
 
 <div>
-<a class="flex align-center" href="https://github.com/nmusers/docs/commit/2ae4983e4fde9a10a5dcc4c04887e5b83a839b55" title='Last modified by Yi Zhang | 2026 Apr 12' target="_blank" rel="noopener">
+<a class="flex align-center" href="https://github.com/nmusers/docs/commit/2ae4983e4fde9a10a5dcc4c04887e5b83a839b55" title='Last modified by Yi Zhang | 2026 Dec 12' target="_blank" rel="noopener">
     <svg class="book-icon" aria-hidden="true"><use href="/docs/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#calendar"></use></svg>
-    <span>2026 Apr 12</span>
+    <span>2026 Dec 12</span>
   </a>
 
 </div>
@@ -2473,7 +2502,7 @@ the format is supplied on the <code>$DATA</code> record, the file named on the
 </li>
 <li><a href="#repl">REPL=n (NM75)</a>
 </li>
-<li><a href="#headline-24">NOFDATACSV (NM760)</a>
+<li><a href="#headline-24">NOFDATACSV (NM76)</a>
 </li>
 </ul>
 </li>
